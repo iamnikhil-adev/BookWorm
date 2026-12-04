@@ -12,6 +12,28 @@
 
 ---
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/landing-page.webp" alt="BookWorm landing page" width="900" />
+  <br />
+  <em>Landing page — syllabus-first study platform</em>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/dashboard.webp" alt="BookWorm student dashboard" width="900" />
+  <br />
+  <em>Dashboard — syllabus overview, study goals and progress at a glance</em>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/topic-tree.webp" alt="BookWorm interactive topic tree" width="900" />
+  <br />
+  <em>Topic tree — a visual breakdown of subjects, units and topics</em>
+</p>
+
+---
+
 ## Overview
 
 **BookWorm** is an AI-powered study platform that brings syllabus organisation, personalised learning material, practice and revision planning into one workflow.
@@ -140,7 +162,8 @@ BookWorm/
 │       ├── agents/           # Prompts, contracts and validation
 │       ├── workflows/        # LangGraph workflows
 │       └── services/         # LLM, PDF and RAG services
-├── docs/                     # Project documentation
+├── docs/
+│   └── screenshots/          # README product screenshots
 └── render.yaml               # Backend deployment configuration
 ```
 

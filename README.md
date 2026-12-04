@@ -3,97 +3,94 @@
 <p align="center">
   <strong>Turn your university syllabus into a structured, trackable study system.</strong>
   <br />
-  Upload a syllabus, organise it into topics, prepare with generated notes and MCQs, and plan your revision around your exam date.
+  Upload a syllabus, organise it into topics, prepare with AI-generated notes and MCQs, and plan revision around your exam date.
 </p>
 
 <p align="center">
-  <em>Built for semester-based university courses, with Indian engineering curricula such as SPPU, VTU and Mumbai University in mind.</em>
+  Built for semester-based university courses, with Indian engineering curricula such as SPPU, VTU and Mumbai University in mind.
 </p>
 
 ---
 
 ## Overview
 
-**BookWorm** is a syllabus-first study platform designed to make exam preparation more organised and measurable. Instead of treating a subject as one large block of material, BookWorm breaks a syllabus into units and topics, then connects preparation activities and progress to that structure.
+**BookWorm** is an AI-powered study platform that brings syllabus organisation, personalised learning material, practice and revision planning into one workflow.
 
-The intended workflow is simple:
+Rather than treating a subject as one large block of material, BookWorm breaks a syllabus into units and topics. Students can then prepare topic by topic, practise with generated questions, use their own reference material and track their progress as exams approach.
 
-1. Upload a university syllabus PDF.
+### The study workflow
+
+1. Upload a university syllabus in PDF format.
 2. Extract its units and topics into a structured subject outline.
 3. Generate topic-focused study notes and practice MCQs.
-4. Add reference PDFs, such as textbook chapters or lecture material, for retrieval-grounded generation.
+4. Add textbook chapters, lecture notes and other reference PDFs for retrieval-grounded generation.
 5. Build a day-by-day study plan around the exam date.
 6. Track topic mastery, identify weaker areas and keep daily study goals visible.
 
-The project is being developed around semester-based curricula, but its underlying syllabus-processing and study-planning approach is not limited to a particular university.
-
-> **Repository status:** BookWorm is currently under active development. The repository is being pushed in stages; the current `main` branch contains part of the Python AgenticService, while the frontend and remaining application modules are still being added. The feature descriptions below describe the product scope and intended workflow, not a claim that every feature is runnable from the current repository snapshot.
-
-## Product capabilities
+## Features
 
 ### Syllabus organisation
-- Upload a syllabus in PDF format.
-- Extract syllabus content and structure it into subjects, units and individual topics.
-- Keep generated study material and progress associated with the relevant syllabus and topic.
+- Upload syllabus PDFs and extract their academic structure.
+- Organise subjects into units and individual topics.
+- Keep study material and progress connected to the relevant topic.
 
-### Topic-based study material
-- Generate notes on demand for an individual topic.
-- Include syllabus context in generation so the output stays aligned with the course outline.
-- Optionally ground generation in reference material uploaded for that syllabus.
+### AI-generated study material
+- Generate focused notes for individual syllabus topics.
+- Use syllabus context to keep generated material aligned with the course outline.
+- Create explanations and revision material on demand.
 
 ### MCQ practice
 - Generate topic-specific multiple-choice questions.
-- Choose **Easy**, **Medium**, **Hard** or **Mixed** difficulty.
-- Use question attempts as a signal for topic-level progress and revision priorities.
+- Practise at **Easy**, **Medium**, **Hard** or **Mixed** difficulty.
+- Use question attempts and performance to guide revision.
 
-### Reference-material grounding
-- Add textbook chapters, lecture PDFs or other subject reference documents.
-- Process and index the uploaded material for retrieval.
-- Retrieve relevant passages to provide additional context when generating notes and MCQs.
+### Reference-material RAG
+- Add textbook chapters, lecture PDFs and other subject resources.
+- Extract, chunk and index reference documents.
+- Retrieve relevant passages to provide additional context for notes and MCQ generation.
 
 ### Exam-oriented study planning
-- Create a day-by-day preparation plan using the syllabus and exam date.
-- Allocate time for topic coverage, revision and mock-test sessions.
+- Create a day-by-day preparation plan based on the syllabus and exam date.
+- Organise topic coverage, revision and mock-test sessions.
+- Keep preparation focused on the time available before the exam.
 
 ### Progress and study goals
 - Track practice performance at topic level.
-- Surface weaker topics that may need more attention.
+- Identify weaker topics that need more attention.
 - Set daily question-count and weekly topic-completion goals.
-- Use streaks and progress summaries to make consistency visible.
+- Use streaks and progress summaries to build consistent study habits.
 
-## How the AI is used
+## AI and retrieval architecture
 
-BookWorm is an **AI-powered application**. AI is part of the product's runtime functionality; it is not presented as a substitute for checking academic material.
+BookWorm combines language-model workflows with retrieval-augmented generation (RAG) to support syllabus analysis, learning-material generation and reference-based study.
 
-- **Syllabus analysis:** a configured language model interprets extracted syllabus text and returns structured syllabus data.
-- **Notes and MCQs:** language models generate topic-focused learning material and practice questions.
-- **Study plans:** a language model helps organise syllabus coverage around the exam date.
-- **Reference-material RAG:** uploaded PDFs are processed, split into chunks, embedded and stored in a vector database. Relevant chunks can then be retrieved as context for generation.
+- **Syllabus analysis:** a language model interprets extracted syllabus text and structures it into subjects, units and topics.
+- **Notes and MCQs:** topic context is used to generate focused learning material and practice questions.
+- **Study planning:** the syllabus and exam date inform a structured preparation plan.
+- **Reference retrieval:** uploaded PDFs are processed into chunks, embedded and stored in a vector database. Relevant passages can be retrieved and supplied as context during generation.
 
 ### Model providers
 
-The backend supports switching the text-generation provider through `LLM_PROVIDER`:
+The backend supports configurable text-generation providers through `LLM_PROVIDER`:
 
 | Provider | Configuration |
 | --- | --- |
-| Groq | Configurable model; the current code default is `llama-3.3-70b-versatile` |
+| Groq | Configurable model; default model: `llama-3.3-70b-versatile` |
 | Google Gemini | Configurable Gemini text-generation model |
 | Anthropic | Configurable Claude model |
 
-**Embeddings are separate from text generation.** The current backend configuration uses Google's `gemini-embedding-001` embedding model for reference-material retrieval, so a Gemini API key is required for that RAG feature even when another provider is selected for text generation.
+Embeddings are handled separately from text generation. The reference-material retrieval pipeline uses Google's `gemini-embedding-001` embedding model.
 
-### Accuracy and academic responsibility
-
-Generated notes, questions and study plans are aids to learning, not authoritative university material. Model outputs can contain mistakes, omit details or misinterpret a syllabus. Check important explanations and answers against your official syllabus, lectures and prescribed textbooks. Retrieval grounding can improve relevance to supplied sources, but it does not guarantee correctness.
+> **Academic note:** AI-generated notes, questions and study plans are learning aids. Always verify important explanations and answers against official syllabi, lectures and prescribed textbooks. Retrieval grounding improves relevance to supplied sources but does not guarantee correctness.
 
 ## System architecture
 
-The planned application is split into two services:
+The application is organised into two main services:
 
-- **Frontend — Next.js:** the user interface and application API layer. API routes handle authentication, validation, persistence and caching, then call the internal Python service when AI processing is needed.
-- **AgenticService — Python/FastAPI:** the AI-processing layer. It handles PDF extraction, syllabus analysis, notes and MCQ generation, study-plan generation and reference-material ingestion.
+- **Frontend — Next.js:** provides the user interface and application API layer. API routes handle authentication, validation, persistence and caching, and communicate with the Python service for AI processing.
+- **AgenticService — Python/FastAPI:** handles PDF extraction, syllabus analysis, notes and MCQ generation, study-plan generation and reference-material ingestion.
 
-The browser is not intended to call the Python AgenticService directly. Requests pass through the Next.js API layer.
+The browser communicates through the Next.js API layer rather than calling the Python AgenticService directly.
 
 ```mermaid
 flowchart TD
@@ -101,7 +98,7 @@ flowchart TD
     UI --> API[Next.js API routes]
     API --> AUTH[Authentication and validation]
     AUTH --> DB[(MySQL)]
-    API -->|Cache miss / AI task| SVC[Python FastAPI AgenticService]
+    API -->|AI processing| SVC[Python FastAPI AgenticService]
     SVC --> PDF[PDF extraction]
     SVC --> WF[LangGraph workflows]
     WF --> LLM[Configured LLM provider]
@@ -112,108 +109,83 @@ flowchart TD
     API --> UI
 ```
 
-## Technology
-
-The intended application stack includes:
+## Technology stack
 
 | Layer | Technologies |
 | --- | --- |
 | Frontend | Next.js App Router, React, TypeScript |
 | UI | Tailwind CSS, shadcn/ui, Framer Motion |
 | Authentication | Clerk |
-| Frontend validation and data access | Zod, `mysql2` |
+| Validation and data access | Zod, `mysql2` |
 | Backend API | Python, FastAPI, Uvicorn, Pydantic |
 | AI orchestration | LangChain, LangGraph |
-| Text generation | Groq, Google Gemini or Anthropic |
+| Text generation | Groq, Google Gemini, Anthropic |
 | Embeddings | Google Gemini Embedding API |
 | Vector search | Qdrant |
 | PDF processing | pdfplumber, PyMuPDF |
 | Database | MySQL |
-| Frontend deployment target | Vercel |
-| Backend deployment target | Render |
+| Deployment | Vercel, Render |
 
-Provider models, deployment availability and free-tier limits can change. Check the relevant provider's current documentation before deploying.
-
-## Repository layout
-
-The repository is being populated incrementally. The intended high-level layout is:
+## Project structure
 
 ```text
 BookWorm/
-├── Frontend/                 # Next.js UI and API routes
+├── Frontend/                 # Next.js application and API routes
 │   └── src/
 │       ├── app/              # Pages and API handlers
-│       ├── components/       # UI components
+│       ├── components/       # Reusable UI components
 │       └── lib/              # Database, service and auth helpers
 ├── AgenticService/           # Python / FastAPI AI service
 │   └── App/
 │       ├── agents/           # Prompts, contracts and validation
 │       ├── workflows/        # LangGraph workflows
 │       └── services/         # LLM, PDF and RAG services
-├── docs/                     # Project and deployment documentation
+├── docs/                     # Project documentation
 └── render.yaml               # Backend deployment configuration
 ```
 
-The layout above describes the intended project structure; not all of these directories are present in the current branch yet.
+## Local setup
 
-## Local development
+BookWorm uses a Next.js frontend and a Python FastAPI service. Running the complete application requires Node.js, Python, MySQL and the relevant provider credentials.
 
-The complete local setup instructions will be added once the frontend and remaining backend modules have been pushed. The current Python service depends on workflow, core and service modules that are not all present in the current repository snapshot, so a complete end-to-end startup cannot yet be reproduced from this branch alone.
+### Backend environment
 
-When the full source is available, the expected development setup will require:
+Create an environment file for the AgenticService and configure the provider and service settings. The available options are documented in `AgenticService/.env.example`.
 
-- Node.js and npm for the Next.js application.
-- Python and pip for the FastAPI service.
-- A MySQL database.
-- API credentials for the selected text-generation provider.
-- A Gemini API key for reference-material embeddings.
-- Qdrant Cloud credentials for persistent hosted vector storage, or local embedded Qdrant for development.
+Common configuration values include:
 
-Environment templates are provided in the service directories as they become available. Never commit real API keys, database credentials, JWT secrets or other environment secrets.
+- `LLM_PROVIDER` and the API key for the selected text-generation provider.
+- `GEMINI_API_KEY` for reference-material embeddings.
+- `QDRANT_URL` and `QDRANT_API_KEY` when using hosted Qdrant.
+- `INTERNAL_SERVICE_JWT_SECRET` for authenticated communication between the frontend and backend.
+- `ALLOWED_ORIGINS` for the frontend origin.
+
+Install the Python dependencies from the AgenticService requirements file, then start the FastAPI application using the project's entry point.
+
+### Frontend environment
+
+Install the frontend dependencies and configure the database, authentication and internal-service environment variables in the frontend environment file. Start the Next.js development server using the package scripts.
+
+Never commit API keys, database credentials, JWT secrets or other environment secrets.
 
 ## Deployment
 
-The planned deployment separates the frontend and backend:
+The application architecture supports a separated frontend and backend deployment:
 
-| Component | Deployment target |
+| Component | Deployment platform |
 | --- | --- |
 | Next.js frontend and API routes | Vercel |
 | Python AgenticService | Render |
-| Relational database | Aiven MySQL |
+| Relational database | MySQL |
 | Persistent vector storage | Qdrant Cloud |
 
-For production, configure the service-to-service JWT secret on both services and restrict the Python service's allowed origins. If using a host with ephemeral local storage, configure a hosted Qdrant instance so indexed reference material survives restarts and redeployments.
-
-Free-tier availability, quotas, sleeping behaviour and resource limits are controlled by the providers and may change.
-
-## Testing
-
-Test commands and CI instructions will be documented after the frontend and backend test suites are present in the repository. The intended checks include:
-
-- Frontend tests and a production build.
-- Python unit and API tests with pytest.
-- TypeScript type checking.
-- Validation of the syllabus, notes, MCQ and study-plan workflows.
-
-## Roadmap
-
-- [ ] Push the remaining AgenticService modules.
-- [ ] Push the Next.js frontend and API routes.
-- [ ] Add architecture, API, user-guide and deployment documentation.
-- [ ] Add representative application screenshots.
-- [ ] Verify local setup from a clean clone.
-- [ ] Run the frontend and backend test suites.
-- [ ] Publish a tagged release when the application is ready.
+For hosted environments, configure the service-to-service JWT secret on both services, set the permitted frontend origins and use persistent vector storage when the hosting environment has ephemeral disk.
 
 ## Author
 
 **Nikhil Chandwani**
 
-BookWorm is developed and maintained as an individual project.
-
-## License
-
-No license file is currently present in this repository. Until a license is added, the source code is not granted an open-source license; standard copyright restrictions apply. Do not assume permission to reuse, modify or redistribute it.
+BookWorm is an individual project.
 
 ---
 

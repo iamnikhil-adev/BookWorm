@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Calendar, ListChecks, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { EmptyState, ErrorState, IdleGenerateCard } from "@/components/StateComponents";
+import { ErrorState, IdleGenerateCard, LoadingPage, NoSyllabus, PageHeader } from "@/components/StateComponents";
 import { LoadingSteps } from "@/components/LoadingSteps";
 import { GoalsPanel } from "@/components/GoalsPanel";
 
@@ -35,18 +36,11 @@ interface SyllabusSummary {
   program?: string | null;
 }
 
-const SESSION_STYLES: Record<PlanDay["session_type"], string> = {
-  learn: "border-border bg-surface",
-  revision: "border-brand-200 dark:border-brand-500/30 bg-brand-50 dark:bg-brand-500/10",
-  mock_test: "border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10",
-  rest: "border-border bg-muted",
-};
-
-const SESSION_LABELS: Record<PlanDay["session_type"], string> = {
-  learn: "Learn",
-  revision: "Revision",
-  mock_test: "Mock Test",
-  rest: "Rest",
+const SESSIONS: Record<PlanDay["session_type"], { label: string; dot: string }> = {
+  learn: { label: "Learn", dot: "bg-primary text-primary-fg" },
+  revision: { label: "Revise", dot: "bg-accent text-accent-fg" },
+  mock_test: { label: "Mock test", dot: "bg-ink text-page" },
+  rest: { label: "Rest", dot: "bg-muted text-ink-2" },
 };
 
 export default function PlanPage() {
@@ -106,128 +100,96 @@ export default function PlanPage() {
 
   const todayStr = new Date().toISOString().slice(0, 10);
 
+  if (syllabusLoading) return <LoadingPage label="Loading your syllabus…" />;
+  if (!syllabus) return <NoSyllabus message="Upload a syllabus PDF first, then come back to build a study plan." />;
+
   return (
-    <div className="mx-auto max-w-3xl px-5 py-8">
-      <div className="mb-6">
-        <h1 className="font-display text-2xl font-bold text-ink">Study Plan</h1>
-        <p className="mt-0.5 text-sm text-ink-2">
-          Day-by-day scheduling based on your syllabus
-        </p>
-      </div>
-
-      <GoalsPanel syllabusId={syllabus?.syllabus_id} />
-
-      {syllabusLoading ? (
-        <LoadingSteps currentStep="Loading your syllabus" completedSteps={[]} />
-      ) : !syllabus ? (
-        <EmptyState
-          message="No syllabus uploaded yet"
-          suggestion="Upload a syllabus PDF first, then come back to build a study plan."
-        />
-      ) : (
-        <>
-          {/* Exam date picker */}
-          <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <label htmlFor="exam-date" className="text-xs font-semibold text-ink-2">
-                Exam date
-              </label>
-              <input
-                id="exam-date"
-                type="date"
-                min={todayStr}
-                value={examDate}
-                onChange={(e) => setExamDate(e.target.value)}
-                className="mt-1 block rounded-lg border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-brand-400 dark:border-brand-500/50 focus:outline-none [color-scheme:light] dark:[color-scheme:dark]"
-              />
-            </div>
-            <Button
-              onClick={() => generatePlan(!!plan)}
-              disabled={!examDate || status === "loading"}
-            >
-              {plan ? (
-                <>
-                  <RefreshCw size={14} /> Regenerate plan
-                </>
-              ) : (
-                "Generate plan"
-              )}
-            </Button>
+    <main className="wrap !max-w-[960px]">
+      <PageHeader title="Study plan" sub="Every topic in your syllabus, spread over the days you have left.">
+        <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <label htmlFor="exam-date" className="text-sm font-medium text-ink-2">Exam date</label>
+            <input
+              id="exam-date"
+              type="date"
+              min={todayStr}
+              value={examDate}
+              onChange={(e) => setExamDate(e.target.value)}
+              className="field mt-1.5 h-11 py-0"
+            />
           </div>
-
-          {status === "loading" && (
-            <LoadingSteps
-              currentStep="Building your day-by-day schedule"
-              completedSteps={["Reading syllabus topics"]}
-              estimatedSeconds={30}
-            />
+          {plan && (
+            <Button onClick={() => generatePlan(true)} disabled={!examDate || status === "loading"}>
+              <RefreshCw size={15} /> Regenerate
+            </Button>
           )}
+        </div>
+      </PageHeader>
 
-          {status === "error" && (
-            <ErrorState message={errorMessage} onRetry={() => generatePlan(true)} />
-          )}
+      <GoalsPanel syllabusId={syllabus.syllabus_id} />
 
-          {status === "idle" && !plan && (
-            <IdleGenerateCard
-              label="Generate plan"
-              description="Build a full day-by-day schedule up to your exam date"
-              estimatedTime="~30 seconds"
-              icon={<Calendar size={22} />}
-              disabled={!examDate}
-              onGenerate={() => generatePlan(false)}
-            />
-          )}
+      {status === "loading" && (
+        <LoadingSteps
+          currentStep="Building your day-by-day schedule"
+          completedSteps={["Reading syllabus topics"]}
+          estimatedSeconds={30}
+        />
+      )}
 
-          {status === "idle" && plan && (
-            <div>
-              <div className="mb-4 flex items-center justify-between">
-                <p className="text-xs font-medium text-ink-2">
-                  {plan.total_days} day{plan.total_days === 1 ? "" : "s"} until {plan.exam_date}
-                  {plan._cached ? " · cached" : ""}
-                </p>
-              </div>
-              <div className="flex flex-col gap-3">
-                {plan.days.map((day) => (
-                  <div
-                    key={day.day_number}
-                    className={`rounded-xl border p-4 ${SESSION_STYLES[day.session_type]}`}
-                  >
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="text-sm font-semibold text-ink">
-                        Day {day.day_number}
-                      </span>
-                      <span className="rounded-full bg-surface/70 px-2 py-0.5 text-[11px] font-semibold text-ink-2">
-                        {SESSION_LABELS[day.session_type]}
-                      </span>
-                    </div>
+      {status === "error" && <ErrorState message={errorMessage} onRetry={() => generatePlan(true)} />}
+
+      {status === "idle" && !plan && (
+        <IdleGenerateCard
+          label="Build my plan"
+          title={examDate ? "Ready when you are." : "When’s the exam?"}
+          description={
+            examDate
+              ? "BookWorm will lay out what to learn, revise and test on each day until then."
+              : "Pick the date at the top of the page and BookWorm will work backwards from it."
+          }
+          estimatedTime="about 30 seconds"
+          disabled={!examDate}
+          onGenerate={() => generatePlan(false)}
+        />
+      )}
+
+      {status === "idle" && plan && (
+        <>
+          <h2 className="d3">
+            {plan.total_days} day{plan.total_days === 1 ? "" : "s"} until{" "}
+            {new Date(`${plan.exam_date}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}
+          </h2>
+          <ol className="relative mt-8 before:absolute before:bottom-6 before:left-[27px] before:top-6 before:w-0.5 before:bg-border">
+            {plan.days.map((day) => {
+              const session = SESSIONS[day.session_type];
+              return (
+                <li key={day.day_number} className="relative grid grid-cols-[56px_1fr] gap-x-5 pb-9 sm:gap-x-8">
+                  <span className={`d4 nums flex h-14 w-14 items-center justify-center rounded-full ring-[6px] ring-page ${session.dot}`}>
+                    <span className="sr-only">Day </span>{day.day_number}
+                  </span>
+                  <div className="pt-4">
+                    <h3 className="text-[15px] font-semibold">{session.label}</h3>
                     {day.topics.length > 0 ? (
-                      <ul className="flex flex-col gap-1">
+                      <ul className="mt-1.5">
                         {day.topics.map((t) => (
-                          <li
-                            key={t.topic_id}
-                            className="flex items-center gap-2 text-sm text-ink"
-                          >
-                            <ListChecks size={13} className="shrink-0 text-brand-400" />
-                            <span>
-                              {t.topic_name}{" "}
-                              <span className="text-ink-3">· {t.subject}</span>
-                            </span>
+                          <li key={t.topic_id}>
+                            <Link href={`/study/${t.topic_id}`} className="block py-1 text-[17px] leading-snug transition-colors hover:text-primary">
+                              {t.topic_name} <span className="text-[15px] text-ink-3">in {t.subject}</span>
+                            </Link>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-sm text-ink-3">No new topics — revisit earlier material.</p>
+                      <p className="mt-1.5 text-[15px] text-ink-2">No new topics. Revisit earlier material.</p>
                     )}
-                    {day.focus_note && (
-                      <p className="mt-2 text-xs italic text-ink-3">{day.focus_note}</p>
-                    )}
+                    {day.focus_note && <p className="mt-2 max-w-[60ch] text-[15px] leading-relaxed text-ink-2">{day.focus_note}</p>}
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
+                </li>
+              );
+            })}
+          </ol>
         </>
       )}
-    </div>
+    </main>
   );
 }

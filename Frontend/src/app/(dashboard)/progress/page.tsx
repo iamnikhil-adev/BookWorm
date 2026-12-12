@@ -1,22 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import type { TopicMastery } from "@/types";
 import { getProgress, getLatestSyllabus, APIError } from "@/lib/api";
-import { LoadingSteps } from "@/components/LoadingSteps";
-import { ErrorState, EmptyState } from "@/components/StateComponents";
+import { EmptyState, ErrorState, LoadingPage, NoSyllabus, PageHeader } from "@/components/StateComponents";
+import { WormBar } from "@/components/Worm";
 
-function masteryColor(score: number): string {
-  if (score < 40) return "bg-red-500";
-  if (score < 70) return "bg-amber-500";
-  return "bg-emerald-500";
-}
-
-function masteryLabel(score: number): { label: string; icon: typeof TrendingUp } {
-  if (score < 40) return { label: "Needs work", icon: TrendingDown };
-  if (score < 70) return { label: "Improving", icon: Minus };
-  return { label: "Strong", icon: TrendingUp };
+function mastery(score: number): { label: string; bar: string; text: string } {
+  if (score < 40) return { label: "Needs work", bar: "bg-bad", text: "text-bad" };
+  if (score < 70) return { label: "Improving", bar: "bg-warn", text: "text-warn" };
+  return { label: "Strong", bar: "bg-good", text: "text-good" };
 }
 
 export default function ProgressPage() {
@@ -56,93 +49,67 @@ export default function ProgressPage() {
     return acc;
   }, {});
 
+  if (syllabusLoading) return <LoadingPage label="Loading your syllabus…" />;
+  if (!syllabusId) return <NoSyllabus message="Upload a syllabus PDF first, then come back to see your progress." />;
+  if (!error && !topics) return <LoadingPage label="Loading your progress…" />;
+
   return (
-    <div className="mx-auto max-w-3xl px-5 py-8">
-      <div className="mb-6">
-        <h1 className="font-display text-2xl font-bold text-ink">Your Progress</h1>
-        <p className="mt-0.5 text-sm text-ink-2">Mastery per topic, based on your quiz attempts</p>
-      </div>
+    <main className="wrap !max-w-[960px]">
+      <PageHeader title="Progress" sub="How well each topic has stuck, going by your quiz answers." />
 
-      {syllabusLoading && <LoadingSteps currentStep="Loading your syllabus" completedSteps={[]} />}
+      {error && <ErrorState message={error} onRetry={() => window.location.reload()} />}
 
-      {!syllabusLoading && !syllabusId && (
-        <EmptyState
-          message="No syllabus uploaded yet"
-          suggestion="Upload a syllabus PDF first, then come back to see your progress."
-        />
+      {!error && topics?.length === 0 && (
+        <EmptyState message="No attempts yet" suggestion="Take a quiz on any topic and your progress will show up here." />
       )}
 
-      {!syllabusLoading && syllabusId && error && (
-        <ErrorState message={error} onRetry={() => window.location.reload()} />
-      )}
-
-      {!syllabusLoading && syllabusId && !error && !topics && (
-        <LoadingSteps currentStep="Loading your progress" completedSteps={[]} />
-      )}
-
-      {!syllabusLoading && syllabusId && !error && topics && topics.length === 0 && (
-        <EmptyState
-          message="No attempts yet"
-          suggestion="Take an MCQ quiz — your progress will show up here."
-        />
-      )}
-
-      {!syllabusLoading && syllabusId && !error && topics && topics.length > 0 && (
+      {!error && topics && topics.length > 0 && (
         <>
-          <div className="mb-6 grid grid-cols-1 gap-3 xs:grid-cols-3">
-            <div className="rounded-xl border border-border bg-surface p-4">
-              <p className="font-display text-2xl font-bold text-brand-500">
-                {overallAccuracy !== null ? `${overallAccuracy}%` : "—"}
-              </p>
-              <p className="text-[13px] font-medium text-ink">Overall accuracy</p>
-            </div>
-            <div className="rounded-xl border border-border bg-surface p-4">
-              <p className="font-display text-2xl font-bold text-brand-500">{totalAttempts}</p>
-              <p className="text-[13px] font-medium text-ink">Questions answered</p>
-            </div>
-            <div className="rounded-xl border border-border bg-surface p-4">
-              <p className="font-display text-2xl font-bold text-brand-500">{topics.length}</p>
-              <p className="text-[13px] font-medium text-ink">Topics practiced</p>
-            </div>
-          </div>
+          <section aria-label="Overall" className="mb-14 rounded-sheet bg-cloth p-7 text-cloth-fg sm:p-10">
+            <p className="d2 max-w-[18ch]">
+              {overallAccuracy !== null ? `You get ${overallAccuracy}% right.` : "No accuracy yet."}
+            </p>
+            <p className="mb-6 mt-4 text-[17px] opacity-85">
+              That&apos;s over {totalAttempts} question{totalAttempts === 1 ? "" : "s"} in {topics.length} topic{topics.length === 1 ? "" : "s"}.
+            </p>
+            <WormBar value={overallAccuracy ?? 0} label="Overall accuracy" tone="bg-accent" />
+          </section>
 
-          <div className="flex flex-col gap-6">
-            {Object.entries(bySubject).map(([subject, subjectTopics]) => (
-              <div key={subject}>
-                <h2 className="mb-2 font-display text-[15px] font-bold text-ink">{subject}</h2>
-                <div className="flex flex-col gap-2">
-                  {subjectTopics.map((t) => {
-                    const { label, icon: Icon } = masteryLabel(t.mastery_score);
-                    return (
+          {Object.entries(bySubject).map(([subject, subjectTopics]) => (
+            <section key={subject} className="mb-12">
+              <h2 className="d3">{subject}</h2>
+              <ul className="mt-4 divide-y divide-border border-y border-border">
+                {subjectTopics.map((t) => {
+                  const m = mastery(t.mastery_score);
+                  return (
+                    <li key={t.topic_id}>
                       <Link
-                        key={t.topic_id}
                         href={`/study/${t.topic_id}`}
-                        className="rounded-xl border border-border bg-surface p-3.5 hover:border-brand-300 dark:border-brand-500/40 transition-colors"
+                        className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 py-4 transition-colors hover:text-primary sm:grid-cols-[1fr_220px_110px]"
                       >
-                        <div className="mb-1.5 flex items-center justify-between">
-                          <span className="text-[13px] font-medium text-ink">{t.topic_name}</span>
-                          <span className="flex items-center gap-1 text-[11px] font-semibold text-ink-2">
-                            <Icon size={11} /> {label} · {Math.round(t.mastery_score)}%
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full rounded-full bg-border">
-                          <div
-                            className={`h-1.5 rounded-full transition-all ${masteryColor(t.mastery_score)}`}
-                            style={{ width: `${t.mastery_score}%` }}
-                          />
-                        </div>
-                        <p className="mt-1 text-[11px] text-ink-3">
-                          {t.correct_attempts}/{t.total_attempts} correct
-                        </p>
+                        <span className="text-base font-medium">
+                          {t.topic_name}
+                          <span className="nums block text-sm font-normal text-ink-3">{t.correct_attempts} of {t.total_attempts} correct</span>
+                        </span>
+                        <WormBar
+                          value={t.mastery_score}
+                          label={`${t.topic_name} mastery`}
+                          tone={m.bar}
+                          className="order-last col-span-2 sm:order-none sm:col-span-1"
+                        />
+                        <span className={`nums text-right text-sm font-semibold ${m.text}`}>
+                          {Math.round(t.mastery_score)}%
+                          <span className="block font-medium">{m.label}</span>
+                        </span>
                       </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
         </>
       )}
-    </div>
+    </main>
   );
 }

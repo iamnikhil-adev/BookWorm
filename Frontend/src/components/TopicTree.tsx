@@ -3,15 +3,16 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Minus, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { Syllabus, SyllabusSubject, SyllabusTopic } from "@/types";
 
-/** One colour per unit branch, cycled. Stroke colours read on both themes. */
-const BRANCH_COLORS = ["#1E8467", "#D97706", "#E11D48", "#0284C7", "#7C3AED", "#0D9488"];
+/** One colour per unit branch, cycled. Tokens, so every palette and mode gets its own set. */
+const BRANCH_COLORS = ["primary", "accent", "good", "warn", "ink-3"].map((t) => `rgb(var(--${t}))`);
 
 const DIFFICULTY_DOT: Record<NonNullable<SyllabusTopic["difficulty_hint"]>, string> = {
-  easy: "bg-emerald-500",
-  medium: "bg-amber-500",
-  hard: "bg-rose-500",
+  easy: "bg-good",
+  medium: "bg-warn",
+  hard: "bg-bad",
 };
 
 function topicKey(unitNumber: number, topicId: string) {
@@ -77,7 +78,7 @@ export function TopicTree({ syllabus }: { syllabus: Syllabus }) {
   return (
     <div className="flex flex-col gap-4">
       {/* Controls */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         {syllabus.subjects.length > 1 && (
           <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Subjects">
             {syllabus.subjects.map((s, i) => (
@@ -86,10 +87,8 @@ export function TopicTree({ syllabus }: { syllabus: Syllabus }) {
                 role="tab"
                 aria-selected={i === subjectIdx}
                 onClick={() => selectSubject(i)}
-                className={`rounded-full border px-3 py-1 text-[12px] font-medium transition-colors ${
-                  i === subjectIdx
-                    ? "border-brand-500 bg-brand-500 text-white"
-                    : "border-border bg-surface text-ink-2 hover:border-brand-300 hover:text-brand-600"
+                className={`h-10 rounded-ctl px-4 text-sm font-medium transition-colors ${
+                  i === subjectIdx ? "bg-primary text-primary-fg" : "bg-muted text-ink-2 hover:text-ink"
                 }`}
               >
                 {s.name}
@@ -97,32 +96,26 @@ export function TopicTree({ syllabus }: { syllabus: Syllabus }) {
             ))}
           </div>
         )}
-        <p className="text-[12px] text-ink-3">
-          {subject.units.length} units · {topicCount} topics · {subtopicCount} subtopics
+        <p className="text-sm text-ink-2">
+          {subject.units.length} units, {topicCount} topics, {subtopicCount} subtopics
         </p>
         <div className="ml-auto flex gap-1.5">
-          <button
-            onClick={expandAll}
-            className="flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1 text-[12px] font-medium text-ink-2 hover:border-brand-300 hover:text-brand-600"
-          >
-            <Plus size={12} /> Expand all
-          </button>
-          <button
-            onClick={collapseAll}
-            className="flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1 text-[12px] font-medium text-ink-2 hover:border-brand-300 hover:text-brand-600"
-          >
-            <Minus size={12} /> Collapse all
-          </button>
+          <Button size="sm" variant="ghost" onClick={expandAll}>
+            <Plus size={15} /> Expand all
+          </Button>
+          <Button size="sm" variant="ghost" onClick={collapseAll}>
+            <Minus size={15} /> Collapse all
+          </Button>
         </div>
       </div>
 
       {/* Tree canvas */}
-      <div className="overflow-x-auto rounded-xl border border-border bg-surface p-5">
+      <div className="overflow-x-auto rounded-sheet bg-muted/60 p-6 sm:p-8">
         <div className="tt-tree min-w-max">
           <div className="tt-row">
             <div className="tt-node tt-root">
-              <span className="font-display text-[15px] font-bold leading-tight">{subject.name}</span>
-              {subject.code && <span className="mt-0.5 block text-[11px] opacity-80">{subject.code}</span>}
+              <span className="d4">{subject.name}</span>
+              {subject.code && <span className="mt-1 block text-[13px] opacity-80">{subject.code}</span>}
             </div>
 
             {subject.units.length > 0 && (
@@ -138,10 +131,10 @@ export function TopicTree({ syllabus }: { syllabus: Syllabus }) {
                           aria-expanded={unitOpen}
                           className="tt-node tt-unit"
                         >
-                          <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color }}>
+                          <span className="text-xs text-ink-3">
                             Unit {unit.unit_number}
                           </span>
-                          <span className="flex items-center gap-1 text-[13px] font-semibold text-ink">
+                          <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
                             {unit.title}
                             <ChevronRight
                               size={13}
@@ -167,13 +160,13 @@ export function TopicTree({ syllabus }: { syllabus: Syllabus }) {
                                       >
                                         {topic.difficulty_hint && (
                                           <span
-                                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${DIFFICULTY_DOT[topic.difficulty_hint]}`}
+                                            className={`h-2 w-2 shrink-0 rounded-full ${DIFFICULTY_DOT[topic.difficulty_hint]}`}
                                             title={`Difficulty: ${topic.difficulty_hint}`}
                                           />
                                         )}
-                                        <span className="text-[12.5px] font-medium text-ink group-hover:text-brand-600">{topic.name}</span>
+                                        <span className="text-sm font-medium text-ink group-hover:text-primary">{topic.name}</span>
                                         {subs.length > 0 && (
-                                          <span className="shrink-0 rounded-full bg-muted px-1.5 text-[10px] text-ink-3">
+                                          <span className="shrink-0 rounded-full nums bg-muted px-1.5 text-[11px] text-ink-2">
                                             {subs.length}
                                           </span>
                                         )}
@@ -184,7 +177,7 @@ export function TopicTree({ syllabus }: { syllabus: Syllabus }) {
                                           aria-expanded={topicOpen}
                                           aria-label={topicOpen ? "Hide subtopics" : "Show subtopics"}
                                           title={topicOpen ? "Hide subtopics" : "Show subtopics"}
-                                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-ink-3 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-500/10"
+                                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-3 hover:bg-muted hover:text-ink"
                                         >
                                           <ChevronRight size={13} className={`transition-transform ${topicOpen ? "rotate-90" : ""}`} />
                                         </button>
@@ -196,7 +189,7 @@ export function TopicTree({ syllabus }: { syllabus: Syllabus }) {
                                         {subs.map((sub, si) => (
                                           <li key={`${key}:${si}`}>
                                             <div className="tt-row">
-                                              <Link href={`/study/${topic.topic_id}`} className="tt-node tt-leaf hover:border-brand-300 hover:text-brand-600" title="Open notes and MCQs">{sub}</Link>
+                                              <Link href={`/study/${topic.topic_id}`} className="tt-node tt-leaf" title="Open notes and MCQs">{sub}</Link>
                                             </div>
                                           </li>
                                         ))}
@@ -218,12 +211,14 @@ export function TopicTree({ syllabus }: { syllabus: Syllabus }) {
         </div>
       </div>
 
-      <p className="flex flex-wrap items-center gap-3 text-[11px] text-ink-3">
-        <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Easy</span>
-        <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" /> Medium</span>
-        <span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-rose-500" /> Hard</span>
-        <span>· Click a topic or subtopic to open its notes and MCQs · Use the chevron to fold subtopics</span>
-      </p>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-ink-2">
+        {Object.entries(DIFFICULTY_DOT).map(([level, dot]) => (
+          <span key={level} className="flex items-center gap-2 capitalize">
+            <span className={`h-2 w-2 rounded-full ${dot}`} /> {level}
+          </span>
+        ))}
+        <span>Pick a topic to open its notes and quiz. The arrow folds its subtopics.</span>
+      </div>
     </div>
   );
 }

@@ -1,19 +1,22 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
-import { FileText, HelpCircle, ChevronLeft, Loader2, List, X } from "lucide-react";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { ArrowLeft, List, X } from "lucide-react";
 import { SyllabusTree } from "@/components/SyllabusTree";
 import { NotesView } from "@/components/NotesView";
 import { MCQQuiz } from "@/components/MCQQuiz";
+import { LoadingPage } from "@/components/StateComponents";
+import { Button } from "@/components/ui/button";
 import { getLatestSyllabus } from "@/lib/api";
 import type { Syllabus, SyllabusTopic } from "@/types";
-import Link from "next/link";
 
 type Tab = "notes" | "mcq";
 
-const TABS: { id: Tab; label: string; icon: typeof FileText }[] = [
-  { id: "notes", label: "Notes", icon: FileText   },
-  { id: "mcq",   label: "Quiz",  icon: HelpCircle },
+const TABS: { id: Tab; label: string }[] = [
+  { id: "notes", label: "Notes" },
+  { id: "mcq",   label: "Quiz" },
 ];
 
 interface ResolvedTopic extends SyllabusTopic {
@@ -42,8 +45,7 @@ export default function StudyPage() {
   const [activeTab, setActiveTab] = useState<Tab>("notes");
   const [syllabus, setSyllabus] = useState<Syllabus | null>(null);
   const [loadError, setLoadError] = useState(false);
-  // Mobile-only: the syllabus tree is hidden below the lg breakpoint, so it
-  // needs to be reachable as an overlay instead.
+  // Below lg the syllabus column is hidden, so it opens as an overlay instead.
   const [mobileSyllabusOpen, setMobileSyllabusOpen] = useState(false);
 
   useEffect(() => {
@@ -52,24 +54,24 @@ export default function StudyPage() {
       .catch(() => setLoadError(true));
   }, []);
 
-  if (!syllabus && !loadError) {
-    return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-center">
-        <Loader2 size={20} className="animate-spin text-brand-500" />
-        <p className="text-sm text-ink-3">Loading your syllabus…</p>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (!mobileSyllabusOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileSyllabusOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileSyllabusOpen]);
+
+  if (!syllabus && !loadError) return <LoadingPage label="Loading your syllabus…" />;
 
   const resolved = syllabus ? resolveTopic(syllabus, topicId) : null;
 
-  if (!resolved) {
+  if (!syllabus || !resolved) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
-        <p className="text-lg font-medium text-ink">Topic not found</p>
-        <Link href="/dashboard" className="text-sm text-brand-500 hover:underline">
-          ← Back to dashboard
-        </Link>
+      <div className="flex min-h-[80dvh] flex-col items-center justify-center gap-6 px-5 text-center">
+        <h1 className="d2">Topic not found</h1>
+        <Button asChild variant="outline">
+          <Link href="/dashboard"><ArrowLeft size={16} /> Back to dashboard</Link>
+        </Button>
       </div>
     );
   }
@@ -77,62 +79,54 @@ export default function StudyPage() {
   const { topic, syllabusContext } = resolved;
 
   return (
-    <div className="flex h-[calc(100vh-49px)] overflow-hidden">
-      {/* ── Left: Syllabus navigation ─────────────────────────── */}
-      <aside className="hidden w-56 shrink-0 overflow-y-auto border-r border-border bg-surface p-3 lg:block">
-        <Link
-          href="/dashboard"
-          className="mb-3 flex items-center gap-1.5 text-[12px] text-ink-3 hover:text-brand-600 transition-colors"
-        >
-          <ChevronLeft size={13} /> Dashboard
-        </Link>
-        <SyllabusTree syllabus={syllabus!} activeTopicId={topicId} />
+    <div className="lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-[290px] shrink-0 overflow-y-auto border-r border-border px-4 py-8 lg:block">
+        <SyllabusTree syllabus={syllabus} activeTopicId={topicId} />
       </aside>
 
-      {/* ── Center: Tab content ───────────────────────────────── */}
-      <main className="flex flex-1 flex-col overflow-hidden">
-        {/* Topic breadcrumb */}
-        <div className="shrink-0 border-b border-border bg-surface px-5 py-3">
-          <p className="text-[11px] text-ink-3">
-            {topic.subject} · {topic.unit_title}
-          </p>
-          <h1 className="font-display text-[16px] font-bold text-ink leading-snug">
-            {topic.name}
-          </h1>
+      <main className="min-w-0 flex-1">
+        <header className="px-4 pt-8 sm:px-8 lg:px-14 lg:pt-12">
+          <h1 className="d2 max-w-[18ch]">{topic.name}</h1>
+          <p className="mt-3 text-[15px] text-ink-2">{topic.unit_title}, {topic.subject}</p>
+        </header>
+
+        <div className="sticky top-16 z-20 mt-6 bg-page px-4 sm:px-8 lg:top-0 lg:px-14">
+          <div className="flex items-center justify-between gap-4 py-3">
+            <div role="tablist" aria-label="Study mode" className="flex rounded-ctl bg-muted p-1">
+              {TABS.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  id={`tab-${id}`}
+                  aria-selected={activeTab === id}
+                  aria-controls="study-panel"
+                  onClick={() => setActiveTab(id)}
+                  className={`relative h-10 rounded-ctl px-6 text-sm font-semibold transition-colors ${
+                    activeTab === id ? "text-ink" : "text-ink-2 hover:text-ink"
+                  }`}
+                >
+                  {activeTab === id && (
+                    <motion.span
+                      layoutId="study-tab"
+                      className="absolute inset-0 rounded-[inherit] bg-surface shadow-lift"
+                      transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                    />
+                  )}
+                  <span className="relative">{label}</span>
+                </button>
+              ))}
+            </div>
+            <Button size="sm" variant="outline" className="lg:hidden" onClick={() => setMobileSyllabusOpen(true)}>
+              <List size={15} /> Topics
+            </Button>
+          </div>
+          <div aria-hidden="true" className="h-[3px] bg-border">
+            {activeTab === "notes" && <div className="read-progress h-full origin-left bg-primary" />}
+          </div>
         </div>
 
-        {/* Tabs */}
-        <div className="shrink-0 flex items-center justify-between border-b border-border bg-surface">
-          <div className="flex">
-            {TABS.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                onClick={() => setActiveTab(id)}
-                className={`flex items-center gap-1.5 border-b-2 px-5 py-3 text-[13px] font-medium transition-colors ${
-                  activeTab === id
-                    ? "border-brand-500 text-brand-600"
-                    : "border-transparent text-ink-2 hover:text-ink"
-                }`}
-              >
-                <Icon size={13} />
-                {label}
-              </button>
-            ))}
-          </div>
-          {/* Mobile-only access to the syllabus tree, hidden as a side panel below lg */}
-          <div className="flex items-center gap-1 pr-3 lg:hidden">
-            <button
-              onClick={() => setMobileSyllabusOpen(true)}
-              className="flex items-center gap-1 rounded-md px-2 py-1.5 text-[12px] font-medium text-ink-2 hover:bg-page hover:text-brand-600 transition-colors"
-              aria-label="Open syllabus"
-            >
-              <List size={14} />
-            </button>
-          </div>
-        </div>
-
-        {/* Tab content */}
-        <div className="flex-1 overflow-y-auto p-5">
+        <div id="study-panel" role="tabpanel" aria-labelledby={`tab-${activeTab}`} className="px-4 py-8 sm:px-8 lg:px-14 lg:py-12">
           {activeTab === "notes" && (
             <NotesView
               topicId={topicId}
@@ -140,7 +134,7 @@ export default function StudyPage() {
               subject={topic.subject}
               unitTitle={topic.unit_title}
               syllabusContext={syllabusContext}
-              syllabusId={syllabus?.syllabus_id}
+              syllabusId={syllabus.syllabus_id}
             />
           )}
           {activeTab === "mcq" && (
@@ -149,36 +143,37 @@ export default function StudyPage() {
               topicName={topic.name}
               subject={topic.subject}
               syllabusContext={syllabusContext}
-              syllabusId={syllabus?.syllabus_id}
+              syllabusId={syllabus.syllabus_id}
             />
           )}
         </div>
       </main>
 
-      {/* ── Mobile overlay: syllabus tree ───────────────────────── */}
       {mobileSyllabusOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="absolute inset-0 bg-black/30"
-            onClick={() => setMobileSyllabusOpen(false)}
-          />
-          <div className="relative ml-auto flex h-full w-[85%] max-w-sm flex-col bg-surface shadow-xl">
-            <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
-              <span className="text-[13px] font-semibold text-ink">Syllabus</span>
+        <div role="dialog" aria-modal="true" aria-label="Topics" className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-ink/40" onClick={() => setMobileSyllabusOpen(false)} />
+          <motion.div
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-y-0 right-0 flex w-[88%] max-w-sm flex-col bg-page"
+          >
+            <div className="flex shrink-0 items-center justify-between px-5 py-4">
+              <span className="d3">Topics</span>
               <button
+                type="button"
+                autoFocus
                 onClick={() => setMobileSyllabusOpen(false)}
-                className="rounded p-1 text-ink-3 hover:text-brand-500 transition-colors"
-                aria-label="Close"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-muted text-ink"
+                aria-label="Close topics"
               >
-                <X size={16} />
+                <X size={18} />
               </button>
             </div>
-            <div className="flex-1 overflow-hidden">
-              <div className="h-full overflow-y-auto p-3">
-                <SyllabusTree syllabus={syllabus!} activeTopicId={topicId} />
-              </div>
+            <div className="flex-1 overflow-y-auto px-3 pb-8">
+              <SyllabusTree syllabus={syllabus} activeTopicId={topicId} />
             </div>
-          </div>
+          </motion.div>
         </div>
       )}
     </div>

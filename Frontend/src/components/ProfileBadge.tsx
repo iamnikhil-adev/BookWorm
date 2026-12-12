@@ -65,7 +65,7 @@ export function ProfileAvatar() {
       </UserButton>
       {incomplete && (
         <span
-          className="pointer-events-none absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-surface"
+          className="pointer-events-none absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-ink"
           aria-label="Profile incomplete"
           title="Complete your profile for better results"
         />

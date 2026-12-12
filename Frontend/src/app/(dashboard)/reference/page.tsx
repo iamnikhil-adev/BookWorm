@@ -40,9 +40,9 @@ export default function ReferenceMaterialPage() {
       setErrorMsg("Please upload a PDF file.");
       return;
     }
-    if (f.size > 10 * 1024 * 1024) {
+    if (f.size > 4 * 1024 * 1024) {
       setState("error_format");
-      setErrorMsg("File must be under 10 MB.");
+      setErrorMsg("File must be under 4 MB.");
       return;
     }
     setFile(f);

@@ -6,13 +6,9 @@ import { withApiHandler, ApiContext } from "@/lib/apiHandler";
 import { parseBody, notesGenerateSchema, ValidationError } from "@/lib/validation";
 import type { RowDataPacket } from "mysql2";
 
-// 60s is the maximum Vercel allows on the Hobby (free) plan even with this
-// set explicitly — Pro/Enterprise can go higher. Without an explicit
-// maxDuration, Vercel falls back to a shorter, undocumented default, which
-// can silently cut off a generation call before the AgenticService call
-// (and its own retry budget — see llm_service.py) has a chance to finish.
-// If this project moves to a paid Vercel plan, raise this accordingly.
-export const maxDuration = 60;
+// 300s is the maximum on Vercel's Hobby (free) plan with fluid compute. It
+// covers the longest AgenticService budget (210s in lib/agentic.ts).
+export const maxDuration = 300;
 
 // ── POST /api/notes/generate ──────────────────────────────────────────────────
 export const POST = withApiHandler(

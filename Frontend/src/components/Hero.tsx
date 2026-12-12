@@ -60,7 +60,7 @@ export function Hero() {
     >
       <div className="mx-auto grid w-full max-w-[1300px] items-center gap-16 lg:grid-cols-[6fr_5fr] lg:gap-10">
         <div className="relative z-10">
-          <h1 className="d1 max-w-[8ch]">Feed it your syllabus.</h1>
+          <h1 className="d1 max-w-[12ch]">Feed it your syllabus.</h1>
           <p className="mt-7 max-w-[30rem] text-lg leading-relaxed text-ink-2 sm:text-xl">
             BookWorm reads the PDF your university gave you and turns it into a topic tree, notes, quizzes and a
             day-by-day plan up to your exam.

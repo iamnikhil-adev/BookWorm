@@ -2,22 +2,23 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { WormMark } from "@/components/Logo";
 import { WormBar } from "@/components/Worm";
-import { ApplyVariant } from "@/components/VariantSwitcher";
+import { BookLoader } from "@/components/BookLoaders";
+import { ApplyLoader, ApplyVariant } from "@/components/VariantSwitcher";
 import { Button } from "@/components/ui/button";
-import { VARIANTS } from "@/lib/themes";
+import { LOADERS, VARIANTS } from "@/lib/themes";
 
 export const metadata = { title: "Design lab · BookWorm", robots: { index: false } };
 
-/** The three directions side by side. Remove together with VariantSwitcher once one is picked. */
+/** The five directions side by side. Remove together with VariantSwitcher once one is picked. */
 export default function DesignLabPage() {
   return (
     <>
       <Navbar />
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1360px] px-4 pb-24 pt-32 outline-none sm:px-8 lg:pt-40">
-        <h1 className="d1 max-w-[11ch]">Same book, three covers.</h1>
+        <h1 className="d1 max-w-[11ch]">Same book, five covers.</h1>
         <p className="mt-6 max-w-[58ch] text-lg leading-relaxed text-ink-2">
-          Each direction has its own palette, type and corner shape, in light and dark. Choose one and the whole site
-          switches, then use the small bar in the corner to flip between them on any page.
+          Each direction has its own palette and fonts, in light and dark. Choose one and the whole site
+          switches, then use the small bar in the corner to mix colours and fonts on any page.
         </p>
 
         {VARIANTS.map((v) => (
@@ -27,12 +28,12 @@ export default function DesignLabPage() {
                 <h2 className="d2">{v.name}</h2>
                 <p className="mt-3 max-w-[60ch] text-[17px] leading-relaxed text-ink-2">{v.idea}</p>
               </div>
-              <ApplyVariant id={v.id} />
+              <ApplyVariant id={v.id} type={v.type} />
             </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
-              <Specimen id={v.id} mode="light" />
-              <Specimen id={v.id} mode="dark" />
+              <Specimen id={v.id} type={v.type} mode="light" />
+              <Specimen id={v.id} type={v.type} mode="dark" />
             </div>
 
             <dl className="mt-6 grid gap-x-10 gap-y-4 text-[15px] leading-relaxed sm:grid-cols-2 lg:grid-cols-4">
@@ -46,17 +47,24 @@ export default function DesignLabPage() {
           </section>
         ))}
 
-        <section className="mt-28 rounded-sheet bg-cloth p-7 text-cloth-fg sm:p-14">
-          <h2 className="d2 max-w-[16ch]">If it were my call: Oxblood.</h2>
-          <div className="mt-6 max-w-[62ch] space-y-4 text-lg leading-relaxed">
-            <p>
-              Most study apps are blue, green or purple, so wine red is easier to remember. Pistachio against it looks
-              chosen, and the worm finally has a colour of its own.
-            </p>
-            <p>
-              Ultramarine is the safe second: the easiest to read for hours, and the least surprising. Pine keeps the
-              link to the old green, but its poster lettering gets tiring in long headings.
-            </p>
+        <section className="mt-28">
+          <h2 className="d2">While your PDF uploads</h2>
+          <p className="mt-3 max-w-[60ch] text-[17px] leading-relaxed text-ink-2">
+            Four loading screens. The one you choose also plays while notes, quizzes and plans are made.
+          </p>
+          <div className="mt-8 grid gap-x-4 gap-y-10 md:grid-cols-2">
+            {LOADERS.map((l) => (
+              <div key={l.id}>
+                <div className="rounded-sheet bg-cloth px-5 py-10"><BookLoader id={l.id} /></div>
+                <div className="mt-5 flex items-start justify-between gap-5">
+                  <div>
+                    <h3 className="d4">{l.name}</h3>
+                    <p className="mt-1 text-[15px] leading-relaxed text-ink-2">{l.idea}</p>
+                  </div>
+                  <ApplyLoader id={l.id} />
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       </main>
@@ -65,9 +73,9 @@ export default function DesignLabPage() {
   );
 }
 
-function Specimen({ id, mode }: { id: string; mode: "light" | "dark" }) {
+function Specimen({ id, type, mode }: { id: string; type: string; mode: "light" | "dark" }) {
   return (
-    <div data-variant={id} className={`${mode} overflow-hidden rounded-sheet border border-border bg-page font-sans text-ink`}>
+    <div data-variant={id} data-type={type} className={`${mode} overflow-hidden rounded-sheet border border-border bg-page font-sans text-ink`}>
       <div className="p-6 sm:p-9">
         <p className="d2 max-w-[12ch]">
           Eat the <span className="marker" data-on="true">syllabus</span> one page at a time.

@@ -12,7 +12,7 @@ export function WormMark({ className = "h-8 w-8" }: { className?: string }) {
 
 export function LogoTile({ className = "h-9 w-9" }: { className?: string }) {
   return (
-    <span className={`flex shrink-0 items-center justify-center rounded-[28%] bg-night ${className}`}>
+    <span className={`flex shrink-0 items-center justify-center rounded-[28%] bg-cloth ${className}`}>
       <WormMark className="h-[88%] w-[88%]" />
     </span>
   );

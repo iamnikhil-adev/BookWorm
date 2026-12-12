@@ -18,7 +18,7 @@ export function CTA() {
     <section ref={ref} className="px-3 py-16 sm:px-5 sm:py-24">
       <motion.div
         style={{ clipPath }}
-        className="mx-auto flex min-h-[560px] motion-reduce:![clip-path:none] max-w-[1360px] flex-col items-center justify-center rounded-sheet bg-accent px-6 py-20 text-center text-accent-fg"
+        className="mx-auto flex min-h-[560px] motion-reduce:![clip-path:none] max-w-[1360px] flex-col items-center justify-center rounded-sheet bg-cloth px-6 py-20 text-center text-cloth-fg"
       >
         <h2 className="d1 max-w-[9ch]">Start with unit one.</h2>
         <p className="mt-7 max-w-md text-lg leading-relaxed opacity-85">
@@ -26,7 +26,7 @@ export function CTA() {
         </p>
         <div className="mt-9">
           <Magnetic>
-            <Button asChild size="lg" className="bg-accent-fg text-accent hover:bg-page hover:text-ink">
+            <Button asChild size="lg">
               <Link href="/upload">Upload your syllabus <ArrowRight size={18} /></Link>
             </Button>
           </Magnetic>

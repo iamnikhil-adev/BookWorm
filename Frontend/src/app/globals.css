@@ -1,78 +1,233 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-inter: 'Inter', system-ui, sans-serif;
-  --font-display: 'Fraunces', Georgia, serif;
-
-  /* Semantic color tokens — light theme. Referenced by tailwind.config.ts
-     so existing bg-page / bg-surface / border-border / text-ink-* classes
-     automatically re-theme when the `dark` class is toggled on <html>. */
-  --color-page: 250 247 240;      /* #FAF7F0 — warm paper */
-  --color-surface: 255 253 248;   /* #FFFDF8 */
-  --color-muted: 243 238 228;     /* #F3EEE4 */
-  --color-border: 232 225 211;    /* #E8E1D3 */
-  --color-ink: 28 25 23;          /* #1C1917 — headings / primary text */
-  --color-ink-2: 87 83 78;        /* #57534E — body / secondary text */
-  --color-ink-3: 128 121 112;     /* #807970 — muted / tertiary text */
+/* ── Design tokens ───────────────────────────────────────────────────────
+   data-variant picks the direction, .dark picks the mode. Both can sit on
+   <html> or on any element, which is how /design-lab shows them side by side.
+   `accent` is the odd one out: use it once per view, never as a base colour. */
+[data-variant="oxblood"] {
+  --page: 247 241 242;      --surface: 255 252 252;  --muted: 237 227 229;   --border: 221 207 211;
+  --ink: 35 10 18;          --ink-2: 94 65 73;       --ink-3: 118 92 100;
+  --primary: 107 18 48;     --primary-fg: 255 244 241;
+  --accent: 190 227 178;    --accent-fg: 23 50 26;
+  /* Big blocks. They follow primary and ink by day, and stay deep at night so nothing glares. */
+  --cloth: var(--primary);  --cloth-fg: var(--primary-fg);  --night: var(--ink);  --night-fg: var(--page);
+  --good: 38 106 66;        --warn: 138 84 10;       --bad: 184 36 44;
+  --shadow: 70 10 32;
+  --font-display: var(--f-fraunces);  --font-sans: var(--f-instrument-sans);
+  --d-weight: 480;  --d-track: -0.035em;  --d-lead: 0.98;  --d-scale: 1;
+  --d-settings: "SOFT" 60, "WONK" 1;
+  --r-ctl: 999px;  --r-box: 20px;  --r-sheet: 32px;
+}
+[data-variant="oxblood"].dark {
+  --page: 22 8 13;          --surface: 32 14 21;     --muted: 46 22 32;      --border: 70 38 50;
+  --ink: 248 236 236;       --ink-2: 208 180 187;    --ink-3: 168 137 146;
+  --primary: 241 166 180;   --primary-fg: 42 7 18;
+  --accent: 195 235 182;    --accent-fg: 20 45 23;
+  --cloth: 92 20 44;  --cloth-fg: 255 240 238;  --night: 44 18 28;  --night-fg: 250 236 236;
+  --good: 139 212 160;      --warn: 240 190 112;     --bad: 255 140 136;
+  --shadow: 0 0 0;
 }
 
-.dark {
-  --color-page: 14 18 16;         /* #0E1210 */
-  --color-surface: 22 28 25;      /* #161C19 */
-  --color-muted: 30 38 34;        /* #1E2622 */
-  --color-border: 46 56 51;       /* #2E3833 */
-  --color-ink: 240 237 229;       /* #F0EDE5 */
-  --color-ink-2: 176 182 174;     /* #B0B6AE */
-  --color-ink-3: 120 128 122;     /* #78807A */
+[data-variant="pine"] {
+  --page: 239 243 239;      --surface: 251 253 251;  --muted: 225 233 226;   --border: 201 214 204;
+  --ink: 12 31 22;          --ink-2: 60 82 70;       --ink-3: 84 105 93;
+  --primary: 18 81 58;      --primary-fg: 241 251 244;
+  --accent: 255 116 66;     --accent-fg: 42 12 2;
+  /* Big blocks. They follow primary and ink by day, and stay deep at night so nothing glares. */
+  --cloth: var(--primary);  --cloth-fg: var(--primary-fg);  --night: var(--ink);  --night-fg: var(--page);
+  --good: 22 110 68;        --warn: 138 84 10;       --bad: 184 40 36;
+  --shadow: 8 48 32;
+  --font-display: var(--f-federo);  --font-sans: var(--f-hanken);
+  --d-weight: 400;  --d-track: -0.015em;  --d-lead: 1.02;  --d-scale: 0.98;
+  --d-settings: normal;
+  --r-ctl: 8px;  --r-box: 10px;  --r-sheet: 14px;
+}
+[data-variant="pine"].dark {
+  --page: 8 18 13;          --surface: 14 28 21;     --muted: 23 42 32;      --border: 39 64 51;
+  --ink: 232 243 235;       --ink-2: 169 193 179;    --ink-3: 130 156 142;
+  --primary: 127 214 168;   --primary-fg: 6 37 26;
+  --accent: 255 130 86;     --accent-fg: 42 12 2;
+  --cloth: 16 70 50;  --cloth-fg: 236 250 241;  --night: 20 42 31;  --night-fg: 232 243 235;
+  --good: 127 214 168;      --warn: 240 190 112;     --bad: 255 142 132;
+  --shadow: 0 0 0;
 }
 
-* { box-sizing: border-box; }
-body { background: rgb(var(--color-page)); color: rgb(var(--color-ink)); -webkit-font-smoothing: antialiased; transition: background-color 0.15s ease, color 0.15s ease; }
-html { scroll-behavior: smooth; }
-::-webkit-scrollbar       { width: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgb(var(--color-border)); border-radius: 9999px; }
-
-a:focus-visible, button:focus-visible {
-  outline: 2px solid #1E8467;
-  outline-offset: 2px;
-  border-radius: 4px;
+[data-variant="ultramarine"] {
+  --page: 239 242 249;      --surface: 252 253 255;  --muted: 224 230 243;   --border: 200 209 230;
+  --ink: 11 18 48;          --ink-2: 63 72 104;      --ink-3: 88 98 132;
+  --primary: 35 52 196;     --primary-fg: 245 247 255;
+  --accent: 255 190 92;     --accent-fg: 46 28 0;
+  /* Big blocks. They follow primary and ink by day, and stay deep at night so nothing glares. */
+  --cloth: var(--primary);  --cloth-fg: var(--primary-fg);  --night: var(--ink);  --night-fg: var(--page);
+  --good: 16 108 78;        --warn: 138 84 10;       --bad: 190 32 52;
+  --shadow: 16 26 96;
+  --font-display: var(--f-instrument-serif);  --font-sans: var(--f-geist);
+  --d-weight: 400;  --d-track: -0.025em;  --d-lead: 0.94;  --d-scale: 1.12;
+  --d-settings: normal;
+  --r-ctl: 12px;  --r-box: 16px;  --r-sheet: 24px;
+}
+[data-variant="ultramarine"].dark {
+  --page: 9 12 28;          --surface: 17 22 43;     --muted: 27 34 64;      --border: 44 54 94;
+  --ink: 234 238 252;       --ink-2: 174 184 218;    --ink-3: 137 148 188;
+  --primary: 160 178 255;   --primary-fg: 10 16 56;
+  --accent: 255 202 112;    --accent-fg: 46 28 0;
+  --cloth: 36 50 168;  --cloth-fg: 240 243 255;  --night: 24 31 62;  --night-fg: 234 238 252;
+  --good: 128 214 178;      --warn: 244 196 116;     --bad: 255 142 152;
+  --shadow: 0 0 0;
 }
 
-.skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  z-index: 100;
-  background: #1E8467;
-  color: white;
-  padding: 0.6rem 1rem;
-  border-radius: 0 0 0.5rem 0;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.skip-link:focus {
-  left: 0;
+.dark { color-scheme: dark; }
+.light { color-scheme: light; }
+
+/* ── Base ─────────────────────────────────────────────────────────────── */
+@layer base {
+  html { scroll-behavior: smooth; scrollbar-color: rgb(var(--border)) transparent; scrollbar-width: thin; }
+  body {
+    background: rgb(var(--page));
+    color: rgb(var(--ink));
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+  ::selection { background: rgb(var(--accent)); color: rgb(var(--accent-fg)); }
+  :focus-visible { outline: 2px solid rgb(var(--primary)); outline-offset: 3px; }
+  input, select, textarea { caret-color: rgb(var(--primary)); }
+  ::placeholder { color: rgb(var(--ink-3)); opacity: 1; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
 }
 
-/* Simple shimmer for skeleton loading states */
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+@layer components {
+  /* Display type. Sizes multiply by --d-scale because each face has a different x-height. */
+  .d1, .d2, .d3, .d4 {
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: var(--d-weight);
+    font-variation-settings: var(--d-settings);
+    letter-spacing: var(--d-track);
+    line-height: var(--d-lead);
+  }
+  .d1 { font-size: calc(clamp(3.4rem, 9vw, 8.25rem) * var(--d-scale)); }
+  .d2 { font-size: calc(clamp(2.25rem, 4.8vw, 4rem) * var(--d-scale)); }
+  .d3 { font-size: calc(clamp(1.85rem, 3vw, 2.5rem) * var(--d-scale)); line-height: 1.05; }
+  .d4 { font-size: calc(1.3rem * var(--d-scale)); line-height: 1.2; letter-spacing: -0.015em; }
+
+  .nums { font-variant-numeric: tabular-nums; }
+
+  .wrap { @apply mx-auto max-w-[1280px] px-4 py-8 sm:px-8 lg:py-12; }
+
+  .field {
+    @apply w-full rounded-[min(var(--r-ctl),14px)] border border-border bg-page px-4 py-3 text-[15px] text-ink transition-colors;
+    @apply hover:border-ink-3 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25;
+  }
+
+  .link { @apply font-medium text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:decoration-primary; }
+
+  .skip-link { @apply absolute -left-[9999px] top-0 z-[120] rounded-br-box bg-primary px-4 py-3 text-sm font-semibold text-primary-fg focus:left-0; }
 }
+
+/* ── Highlighter sweep: the accent drawn behind a phrase ──────────────── */
+.marker {
+  background: linear-gradient(rgb(var(--accent)), rgb(var(--accent))) 0 60% / 0% 88% no-repeat;
+  color: rgb(var(--accent-fg));
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  border-radius: 0.15em;
+  padding: 0 0.14em;
+  margin: 0 -0.06em;
+  transition: background-size 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.marker:not([data-on="true"]) { color: inherit; }
+.marker[data-on="true"] { background-size: 100% 88%; }
+
+/* ── Skeleton ─────────────────────────────────────────────────────────── */
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .skeleton {
-  background: linear-gradient(90deg, rgb(var(--color-muted)) 25%, rgb(var(--color-border)) 37%, rgb(var(--color-muted)) 63%);
+  background: linear-gradient(90deg, rgb(var(--muted)) 25%, rgb(var(--border) / 0.6) 37%, rgb(var(--muted)) 63%);
   background-size: 400% 100%;
-  animation: shimmer 1.6s ease-in-out infinite;
-  border-radius: 0.5rem;
+  animation: shimmer 2s linear infinite;
+  border-radius: var(--r-box);
 }
 
+/* ── Reading progress, driven by page scroll. Browsers without scroll timelines show a plain rule. */
+.read-progress { transform: scaleX(0); }
+@supports (animation-timeline: scroll()) {
+  @keyframes read { to { transform: scaleX(1); } }
+  .read-progress { animation: read linear both; animation-timeline: scroll(root); }
+}
+
+/* ── Worm loader ──────────────────────────────────────────────────────── */
+@keyframes worm-spin { to { transform: rotate(360deg); } }
+@keyframes worm-stretch { 0%, 100% { stroke-dasharray: 22 100; } 50% { stroke-dasharray: 58 100; } }
+.worm-loader { animation: worm-spin 1.5s linear infinite; transform-origin: center; }
+.worm-loader path { animation: worm-stretch 1.5s ease-in-out infinite; }
+
+/* ── Splash: the worm draws itself, then a hole opens onto the page ───── */
+@property --hole { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes splash-hole { to { --hole: 120vmax; } }
+@keyframes splash-gone { to { visibility: hidden; } }
+@keyframes splash-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes splash-eye { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes splash-word { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -5% 0 0); } }
+.splash {
+  position: fixed; inset: 0; z-index: 110; pointer-events: none;
+  display: grid; place-items: center;
+  background: rgb(var(--cloth)); color: rgb(var(--cloth-fg));
+  -webkit-mask: radial-gradient(circle at center, transparent var(--hole), #000 calc(var(--hole) + 1px));
+          mask: radial-gradient(circle at center, transparent var(--hole), #000 calc(var(--hole) + 1px));
+  animation: splash-hole 0.8s cubic-bezier(0.7, 0, 0.3, 1) 1.25s forwards, splash-gone 0s linear 2.05s forwards;
+}
+.splash path { stroke-dasharray: 1; animation: splash-draw 0.8s cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+.splash circle { transform-box: fill-box; transform-origin: center; animation: splash-eye 0.25s cubic-bezier(0.22, 1, 0.36, 1) 0.7s backwards; }
+.splash span { animation: splash-word 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.45s backwards; }
+[data-splash="off"] .splash { display: none; }
+
+/* ── Light/dark switch opens like a wormhole from the button ──────────── */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: mode-hole 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
+@keyframes mode-hole {
+  from { clip-path: circle(0 at var(--vx, 50%) var(--vy, 50%)); }
+  to { clip-path: circle(150vmax at var(--vx, 50%) var(--vy, 50%)); }
+}
+
+/* ── Marquee ──────────────────────────────────────────────────────────── */
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { animation: marquee 40s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+
+/* ── Topic tree (left-to-right branches) ─────────────────────────────────
+   .tt-row      = a node followed by its children list
+   .tt-children = vertical list of child branches; ::before is the stub
+                  from the parent node to the spine
+   li::before   = horizontal line from the spine to the child node
+   li::after    = the vertical spine segment joining siblings
+   --branch     = colour set per unit; inherited by everything under it */
+.tt-tree { --gap: 28px; --branch: rgb(var(--border)); --line: 2px; }
+.tt-row { display: flex; align-items: center; }
+.tt-children { position: relative; display: flex; flex-direction: column; margin: 0; padding: 0 0 0 var(--gap); list-style: none; }
+.tt-children::before { content: ""; position: absolute; left: 0; top: 50%; width: var(--gap); border-top: var(--line) solid var(--branch); }
+.tt-children > li { position: relative; padding: 5px 0 5px var(--gap); }
+.tt-children > li::before { content: ""; position: absolute; left: 0; top: 50%; width: var(--gap); border-top: var(--line) solid var(--branch); }
+.tt-children > li::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: var(--line) solid var(--branch); }
+.tt-children > li:first-child::after { top: 50%; }
+.tt-children > li:last-child::after { bottom: 50%; }
+.tt-children > li:only-child::after { display: none; }
+.tt-node { display: flex; flex-direction: column; align-items: flex-start; border-radius: min(var(--r-box), 14px); text-align: left; transition: background-color 0.2s, border-color 0.2s; }
+.tt-root { padding: 1.1rem 1.35rem; max-width: 240px; background: rgb(var(--cloth)); color: rgb(var(--cloth-fg)); }
+.tt-unit { gap: 2px; padding: 0.65rem 0.95rem; max-width: 260px; background: rgb(var(--surface)); border: 2px solid var(--branch); }
+.tt-unit:hover { background: rgb(var(--muted)); }
+.tt-topic { flex-direction: row; align-items: center; gap: 4px; padding: 0.4rem 0.4rem 0.4rem 0.8rem; max-width: 300px; background: rgb(var(--surface)); border: 1px solid rgb(var(--border)); }
+.tt-topic:hover { border-color: var(--branch); }
+.tt-leaf { padding: 0.3rem 0.75rem; max-width: 280px; font-size: 13px; line-height: 1.35; color: rgb(var(--ink-2)); border: 1px dashed rgb(var(--border)); }
+.tt-leaf:hover { color: rgb(var(--ink)); border-color: var(--branch); }
+
+/* Keep these last so they win. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .splash { display: none; }
+  .marquee { animation: none !important; }
+  ::view-transition-new(root) { animation: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -80,28 +235,3 @@ a:focus-visible, button:focus-visible {
     scroll-behavior: auto !important;
   }
 }
-
-/* ── Topic Tree (left-to-right branches) ───────────────────────────────
-   .tt-row      = a node followed by its children list
-   .tt-children = vertical list of child branches; ::before is the stub
-                  from the parent node to the spine
-   li::before   = horizontal line from the spine to the child node
-   li::after    = the vertical spine segment joining siblings
-   --branch     = colour set per unit; inherited by everything under it */
-.tt-tree { --gap: 26px; --branch: rgb(var(--color-border)); --line: 2px; }
-.tt-row { display: flex; align-items: center; }
-.tt-children { position: relative; display: flex; flex-direction: column; margin: 0; padding: 0 0 0 var(--gap); list-style: none; }
-.tt-children::before { content: ""; position: absolute; left: 0; top: 50%; width: var(--gap); border-top: var(--line) solid var(--branch); }
-.tt-children > li { position: relative; padding: 4px 0 4px var(--gap); }
-.tt-children > li::before { content: ""; position: absolute; left: 0; top: 50%; width: var(--gap); border-top: var(--line) solid var(--branch); }
-.tt-children > li::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: var(--line) solid var(--branch); }
-.tt-children > li:first-child::after { top: 50%; }
-.tt-children > li:last-child::after { bottom: 50%; }
-.tt-children > li:only-child::after { display: none; }
-.tt-node { display: flex; flex-direction: column; align-items: flex-start; border-radius: 0.625rem; text-align: left; }
-.tt-root { padding: 0.75rem 1rem; max-width: 220px; background: #1E8467; color: #fff; box-shadow: 0 4px 14px -6px rgb(30 132 103 / 0.6); }
-.tt-unit { gap: 2px; padding: 0.5rem 0.75rem; max-width: 240px; background: rgb(var(--color-surface)); border: 1.5px solid var(--branch); border-left-width: 4px; transition: background-color 0.15s ease; }
-.tt-unit:hover { background: rgb(var(--color-muted)); }
-.tt-topic { flex-direction: row; align-items: center; gap: 4px; padding: 0.35rem 0.35rem 0.35rem 0.6rem; max-width: 280px; background: rgb(var(--color-page)); border: 1px solid rgb(var(--color-border)); }
-.tt-topic:hover { border-color: var(--branch); }
-.tt-leaf { padding: 0.25rem 0.6rem; max-width: 260px; font-size: 12px; line-height: 1.35; color: rgb(var(--color-ink-2)); background: transparent; border: 1px dashed rgb(var(--color-border)); }

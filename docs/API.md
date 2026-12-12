@@ -27,7 +27,7 @@ routes) before the handler runs.
 **`POST /api/upload`**
 Uploads a syllabus PDF, parses it via the AgenticService, and caches the
 result.
-- Body: `multipart/form-data`, field `file` (PDF, ≤10 MB)
+- Body: `multipart/form-data`, field `file` (PDF, ≤4 MB)
 - 200 → parsed syllabus contract (see [`syllabus_agent.py`](AgenticService/App/agents/syllabus_agent.py))
 - 400 → missing/non-PDF/oversized file · 502 → parsing failed
 
@@ -76,7 +76,7 @@ collection via the AgenticService, and records the filename in MySQL.
 Optional — Notes/MCQ generation works fine with nothing
 uploaded; it just answers from trained knowledge instead of grounding in
 your material (`grounded_in_reference: false` on those responses).
-- Body: `multipart/form-data`, fields `file` (PDF, ≤10 MB) and `syllabus_id`
+- Body: `multipart/form-data`, fields `file` (PDF, ≤4 MB) and `syllabus_id`
 - 200 → `{ id, filename, chunks_indexed, text_length }`
 - 400 → missing/non-PDF/oversized file or missing `syllabus_id` · 502 → extraction/indexing failed
 

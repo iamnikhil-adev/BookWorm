@@ -65,7 +65,7 @@ export function PdfDrop({ prompt, action, file, error, onFile, onRemove, onSubmi
             <WormMark className="h-[86%] w-[86%]" />
           </span>
           <span className="d3 max-w-[12ch]">{over ? "Let go." : prompt}</span>
-          <span className="mt-3 text-[15px] text-ink-2">or click to browse. PDF only, 10 MB at most.</span>
+          <span className="mt-3 text-[15px] text-ink-2">or click to browse. PDF only, 4 MB at most.</span>
         </label>
       )}
       {error && (

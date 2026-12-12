@@ -86,12 +86,11 @@ Frontend/src/
     Navbar.tsx             ← public landing navbar (app/page.tsx)
     AppNavbar.tsx           ← authenticated app navbar ((dashboard) layout)
     Footer.tsx, Hero.tsx, CTA.tsx, Landing*.tsx  ← landing page
-    VariantSwitcher.tsx     ← compares the five looks, with /design-lab (temporary)
     SyllabusTree.tsx        ← left-nav syllabus tree (dashboard + study page)
     NotesView.tsx, MCQQuiz.tsx  ← topic tabs
     LoadingSteps.tsx, StateComponents.tsx  ← shared idle/loading/error/empty UI
     BookLoaders.tsx          ← the four upload animations used by LoadingSteps
-  lib/                    ← api.ts (API client), db.ts, agentic.ts, themes.ts, utils.ts
+  lib/                    ← api.ts (API client), db.ts, agentic.ts, utils.ts
   types/                  ← shared TypeScript contracts
 ```
 

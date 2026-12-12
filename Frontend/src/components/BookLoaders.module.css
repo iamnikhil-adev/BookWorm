@@ -1,5 +1,5 @@
-/* The upload animations. Each resting state (no animation) is a finished picture,
-   because that is what people with reduced motion see. */
+/* The upload animations. Munch is the only one shown with reduced motion,
+   as a still picture, so its resting state must look finished. */
 
 /* ── Munch runs on one JS clock; only the eye's ride is here ──────────── */
 .rider { offset-distance: var(--at, 28%); offset-rotate: auto; }

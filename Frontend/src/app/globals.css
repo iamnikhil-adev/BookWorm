@@ -3,32 +3,9 @@
 @tailwind utilities;
 
 /* ── Design tokens ───────────────────────────────────────────────────────
-   data-variant picks the palette, data-type the fonts and .dark the mode. Each
-   can sit on <html> or on any element, which is how /design-lab shows them side
-   by side. `cloth` is the pastel for big blocks, `primary` the deep shade for
-   buttons, and `accent` the odd one out: the worm, and one thing per view. */
-:root { --r-ctl: 999px;  --r-box: 22px;  --r-sheet: 36px; }
-
-[data-variant="strawberry"] {
-  --page: 255 243 246;  --surface: 255 253 253;  --muted: 252 228 234;  --border: 240 203 213;
-  --ink: 54 22 24;  --ink-2: 108 66 69;  --ink-3: 130 85 90;
-  --primary: 104 42 46;  --primary-fg: 255 242 243;
-  --accent: 50 112 62;  --accent-fg: 246 255 243;
-  --cloth: 248 186 201;  --cloth-fg: 66 22 28;  --night: 66 26 32;  --night-fg: 255 230 236;
-  --good: 32 104 64;  --warn: 132 78 8;  --bad: 182 30 52;
-  --shadow: 120 30 56;
-}
-[data-variant="strawberry"].dark {
-  --page: 28 15 19;  --surface: 39 21 27;  --muted: 55 31 39;  --border: 82 48 59;
-  --ink: 255 235 239;  --ink-2: 222 184 193;  --ink-3: 184 144 154;
-  --primary: 250 178 196;  --primary-fg: 58 16 28;
-  --accent: 156 214 142;  --accent-fg: 18 46 20;
-  --cloth: 112 46 62;  --cloth-fg: 255 236 240;  --night: 50 26 34;  --night-fg: 255 232 238;
-  --good: 146 214 160;  --warn: 242 192 120;  --bad: 255 146 146;
-  --shadow: 0 0 0;
-}
-
-[data-variant="lilac"] {
+   `cloth` is the lilac for big blocks, `primary` the grape for buttons, and
+   `accent` the odd one out: the worm, and one thing per view. */
+:root {
   --page: 247 243 255;  --surface: 254 253 255;  --muted: 236 228 252;  --border: 215 203 240;
   --ink: 36 22 66;  --ink-2: 84 68 118;  --ink-3: 106 90 140;
   --primary: 88 56 164;  --primary-fg: 249 245 255;
@@ -36,8 +13,10 @@
   --cloth: 209 192 248;  --cloth-fg: 42 22 84;  --night: 46 28 88;  --night-fg: 240 232 255;
   --good: 20 104 76;  --warn: 132 78 8;  --bad: 178 24 64;
   --shadow: 62 36 130;
+  --r-ctl: 999px;  --r-box: 22px;  --r-sheet: 36px;
+  --d-weight: 400;  --d-track: -0.015em;  --d-lead: 1;  --d-scale: 0.96;
 }
-[data-variant="lilac"].dark {
+.dark {
   --page: 19 14 33;  --surface: 29 22 48;  --muted: 42 33 68;  --border: 66 54 102;
   --ink: 242 236 255;  --ink-2: 198 186 228;  --ink-3: 158 145 194;
   --primary: 203 184 255;  --primary-fg: 38 18 80;
@@ -45,84 +24,6 @@
   --cloth: 82 58 148;  --cloth-fg: 247 242 255;  --night: 42 32 72;  --night-fg: 242 236 255;
   --good: 138 214 176;  --warn: 244 196 118;  --bad: 255 146 160;
   --shadow: 0 0 0;
-}
-
-[data-variant="butter"] {
-  --page: 255 249 221;  --surface: 255 254 246;  --muted: 250 238 192;  --border: 232 215 156;
-  --ink: 30 42 32;  --ink-2: 78 86 62;  --ink-3: 100 104 74;
-  --primary: 46 84 62;  --primary-fg: 248 253 240;
-  --accent: 66 88 206;  --accent-fg: 246 248 255;
-  --cloth: 255 220 116;  --cloth-fg: 48 42 10;  --night: 32 56 42;  --night-fg: 250 246 220;
-  --good: 26 100 60;  --warn: 128 74 4;  --bad: 180 38 34;
-  --shadow: 104 80 6;
-}
-[data-variant="butter"].dark {
-  --page: 19 24 18;  --surface: 28 35 26;  --muted: 41 50 37;  --border: 64 76 57;
-  --ink: 248 246 226;  --ink-2: 202 206 178;  --ink-3: 162 168 138;
-  --primary: 255 222 128;  --primary-fg: 46 38 4;
-  --accent: 160 178 255;  --accent-fg: 16 24 76;
-  --cloth: 52 88 66;  --cloth-fg: 250 250 230;  --night: 40 52 38;  --night-fg: 248 246 226;
-  --good: 142 212 156;  --warn: 250 198 110;  --bad: 255 148 136;
-  --shadow: 0 0 0;
-}
-
-[data-variant="peach"] {
-  --page: 255 243 236;  --surface: 255 253 251;  --muted: 253 228 214;  --border: 243 204 184;
-  --ink: 52 20 46;  --ink-2: 104 66 92;  --ink-3: 126 86 110;
-  --primary: 108 36 92;  --primary-fg: 255 243 249;
-  --accent: 0 110 108;  --accent-fg: 240 255 253;
-  --cloth: 255 190 157;  --cloth-fg: 70 22 50;  --night: 68 24 60;  --night-fg: 255 232 222;
-  --good: 18 102 72;  --warn: 134 74 4;  --bad: 184 30 44;
-  --shadow: 130 48 60;
-}
-[data-variant="peach"].dark {
-  --page: 26 13 26;  --surface: 38 20 37;  --muted: 54 30 51;  --border: 82 49 76;
-  --ink: 255 236 230;  --ink-2: 222 184 198;  --ink-3: 182 144 164;
-  --primary: 255 188 158;  --primary-fg: 64 18 34;
-  --accent: 118 216 204;  --accent-fg: 2 48 46;
-  --cloth: 112 44 94;  --cloth-fg: 255 238 234;  --night: 52 28 49;  --night-fg: 255 236 230;
-  --good: 134 214 172;  --warn: 246 196 116;  --bad: 255 146 146;
-  --shadow: 0 0 0;
-}
-
-[data-variant="matcha"] {
-  --page: 244 249 230;  --surface: 253 255 248;  --muted: 228 238 204;  --border: 203 218 170;
-  --ink: 28 38 18;  --ink-2: 72 86 54;  --ink-3: 92 106 70;
-  --primary: 58 88 40;  --primary-fg: 248 254 238;
-  --accent: 188 36 92;  --accent-fg: 255 244 249;
-  --cloth: 193 217 148;  --cloth-fg: 30 44 14;  --night: 38 54 26;  --night-fg: 240 248 222;
-  --good: 30 100 56;  --warn: 126 74 4;  --bad: 184 36 36;
-  --shadow: 50 76 22;
-}
-[data-variant="matcha"].dark {
-  --page: 17 22 13;  --surface: 26 33 20;  --muted: 38 48 30;  --border: 60 74 48;
-  --ink: 242 248 226;  --ink-2: 194 206 172;  --ink-3: 154 168 132;
-  --primary: 196 222 148;  --primary-fg: 28 44 10;
-  --accent: 255 146 184;  --accent-fg: 66 4 32;
-  --cloth: 62 88 42;  --cloth-fg: 246 252 234;  --night: 38 50 29;  --night-fg: 242 248 226;
-  --good: 146 214 150;  --warn: 244 198 112;  --bad: 255 148 138;
-  --shadow: 0 0 0;
-}
-
-[data-type="gabriela"] {
-  --font-display: var(--f-gabriela);  --font-sans: var(--f-nunito);
-  --d-weight: 400;  --d-track: -0.03em;  --d-lead: 1.02;  --d-scale: 1.02;
-}
-[data-type="yeseva"] {
-  --font-display: var(--f-yeseva);  --font-sans: var(--f-figtree);
-  --d-weight: 400;  --d-track: -0.015em;  --d-lead: 1;  --d-scale: 0.96;
-}
-[data-type="caprasimo"] {
-  --font-display: var(--f-caprasimo);  --font-sans: var(--f-dm-sans);
-  --d-weight: 400;  --d-track: -0.015em;  --d-lead: 1;  --d-scale: 0.92;
-}
-[data-type="kiwi"] {
-  --font-display: var(--f-kiwi);  --font-sans: var(--f-karla);
-  --d-weight: 500;  --d-track: -0.045em;  --d-lead: 1.06;  --d-scale: 0.92;
-}
-[data-type="fredoka"] {
-  --font-display: var(--f-fredoka);  --font-sans: var(--f-nunito);
-  --d-weight: 500;  --d-track: -0.02em;  --d-lead: 1;  --d-scale: 1;
 }
 
 .dark { color-scheme: dark; }

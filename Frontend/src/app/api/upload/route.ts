@@ -3,13 +3,10 @@ import { getPool, initDb } from "@/lib/db";
 import { parseSyllabus, AgenticError } from "@/lib/agentic";
 import { withApiHandler, ApiContext } from "@/lib/apiHandler";
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB — same limit as the old multer config
+const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4 MB — Vercel rejects request bodies over 4.5 MB
 
-// See the comment on maxDuration in app/api/notes/generate/route.ts. Note
-// this route's own AgenticService call budget (210s in lib/agentic.ts, to
-// cover OCR fallback on scanned PDFs) already exceeds even this ceiling —
-// see the note in that file.
-export const maxDuration = 60;
+// See the comment on maxDuration in app/api/notes/generate/route.ts.
+export const maxDuration = 300;
 
 // ── POST /api/upload ──────────────────────────────────────────────────────────
 export const POST = withApiHandler(
@@ -29,7 +26,7 @@ export const POST = withApiHandler(
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      return NextResponse.json({ detail: "File exceeds 10 MB limit." }, { status: 400 });
+      return NextResponse.json({ detail: "File exceeds 4 MB limit." }, { status: 400 });
     }
 
     try {

@@ -71,7 +71,7 @@ app.add_middleware(
     allow_headers=["Content-Type", "Authorization"],
 )
 
-MAX_PDF_BYTES = 15 * 1024 * 1024  # 15 MB — a bit above the Frontend's 10MB cap to leave headroom for multipart overhead
+MAX_PDF_BYTES = 15 * 1024 * 1024  # 15 MB — a bit above the Frontend's 4MB cap to leave headroom for multipart overhead
 
 # ── Auth dependency, applied per-route below ────────────────────────────────
 # /health is intentionally excluded (used for uptime checks / load balancer

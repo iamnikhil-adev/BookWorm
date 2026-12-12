@@ -22,7 +22,7 @@ things like the dashboard greeting.
 
 ## 2. Uploading your syllabus
 
-Go to **Upload** and drop in your syllabus PDF (max 10 MB). BookWorm reads
+Go to **Upload** and drop in your syllabus PDF (max 4 MB). BookWorm reads
 the file and extracts your subjects, units, and topics into a structured
 tree — you'll see this appear as a **Syllabus Tree** in the left sidebar
 across the app.

@@ -7,7 +7,7 @@ import type { RowDataPacket } from "mysql2";
 
 // See the comment on maxDuration in app/api/notes/generate/route.ts —
 // same reasoning applies here.
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 // ── POST /api/plan/generate ───────────────────────────────────────────────────
 export const POST = withApiHandler(

@@ -23,24 +23,9 @@ from config import settings
 # defaults to max_retries=6 with no timeout), which on a rate-limited or slow
 # provider can silently hang for minutes before finally raising.
 #
-# max_retries is deliberately 0 here, NOT >0 — call_llm_json() below already
-# retries failed calls at the app level (and can improve the prompt on
-# retry, which an SDK-level retry can't). Setting a nonzero SDK-level
-# max_retries on top of that multiplies worst-case latency.
-#
-# The numbers below (15s timeout, paired with retries=1 in every agent's
-# call_llm_json() calls) are sized against Vercel's Hobby-plan hard ceiling
-# of 60s per serverless function invocation (see maxDuration in each
-# Next.js route under Frontend/src/app/api/**) — not just against
-# lib/agentic.ts's own fetch timeout. Worst case per call_llm_json
-# invocation: 2 attempts x 15s + 1s sleep = 31s. The generate->validate->
-# repair workflow can invoke this twice (a generate pass, then a repair
-# pass), so true worst case is ~62s — still tight against a 60s ceiling.
-# This is a deliberate trade-off, not a guarantee: a genuinely slow-but-
-# otherwise-fine LLM response can still get cut off. If timeouts persist
-# under real usage, the actual fix is either a paid Vercel tier (300s+
-# ceiling) or restructuring generation to be asynchronous (kick off a job,
-# poll for completion) rather than blocking the whole HTTP request.
+# SDK-level retries mainly ride out free-tier 429s; call_llm_json() below also
+# retries, with an improved prompt. Vercel's free plan allows 300s per request
+# and Frontend/src/lib/agentic.ts gives up after 180-210s.
 _LLM_MAX_RETRIES = 3
 _LLM_TIMEOUT_SECONDS = 15
 

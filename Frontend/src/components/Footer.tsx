@@ -30,7 +30,7 @@ export function Footer() {
             Nikhil Chandwani
           </a>
         </p>
-        <p aria-hidden="true" className="-mb-[0.22em] mt-4 select-none whitespace-nowrap text-center font-display leading-none tracking-[-0.04em] text-accent [font-size:calc(22vw*var(--d-scale)*0.9)] [font-weight:var(--d-weight)]">
+        <p aria-hidden="true" className="-mb-[0.22em] mt-4 select-none whitespace-nowrap text-center font-display leading-none tracking-[-0.04em] text-cloth [font-size:calc(17.4vw*var(--d-scale))] [font-weight:var(--d-weight)]">
           BookWorm
         </p>
       </div>

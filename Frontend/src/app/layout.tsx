@@ -1,24 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Instrument_Sans, Instrument_Serif, Federo, Hanken_Grotesk, Geist, Geist_Mono } from "next/font/google";
+import { Caprasimo, DM_Sans, Figtree, Fredoka, Gabriela, Geist_Mono, Karla, Kiwi_Maru, Nunito, Yeseva_One } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Splash } from "@/components/Splash";
 import { VariantSwitcher } from "@/components/VariantSwitcher";
 import { clerkAppearance } from "@/lib/clerkAppearance";
-import { BOOT_SCRIPT, DEFAULT_VARIANT } from "@/lib/themes";
+import { BOOT_SCRIPT, DEFAULTS } from "@/lib/themes";
 import "./globals.css";
 
 // Only the default direction's fonts are preloaded; the browser fetches the
 // others when a variant that uses them is switched on.
-const fraunces = Fraunces({ subsets: ["latin"], axes: ["opsz", "SOFT", "WONK"], variable: "--f-fraunces" });
-const instrumentSans = Instrument_Sans({ subsets: ["latin"], variable: "--f-instrument-sans" });
-const federo = Federo({ subsets: ["latin"], weight: "400", variable: "--f-federo", preload: false });
-const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--f-hanken", preload: false });
-const instrumentSerif = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--f-instrument-serif", preload: false });
-const geist = Geist({ subsets: ["latin"], variable: "--f-geist", preload: false });
+const gabriela = Gabriela({ subsets: ["latin"], weight: "400", variable: "--f-gabriela" });
+const nunito = Nunito({ subsets: ["latin"], variable: "--f-nunito" });
+const yeseva = Yeseva_One({ subsets: ["latin"], weight: "400", variable: "--f-yeseva", preload: false });
+const figtree = Figtree({ subsets: ["latin"], variable: "--f-figtree", preload: false });
+const caprasimo = Caprasimo({ subsets: ["latin"], weight: "400", variable: "--f-caprasimo", preload: false });
+const dmSans = DM_Sans({ subsets: ["latin"], variable: "--f-dm-sans", preload: false });
+const kiwi = Kiwi_Maru({ subsets: ["latin"], weight: "500", variable: "--f-kiwi", preload: false });
+const karla = Karla({ subsets: ["latin"], variable: "--f-karla", preload: false });
+const fredoka = Fredoka({ subsets: ["latin"], variable: "--f-fredoka", preload: false });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--f-mono", preload: false });
 
-const fontVars = [fraunces, instrumentSans, federo, hanken, instrumentSerif, geist, mono].map((f) => f.variable).join(" ");
+const fontVars = [gabriela, nunito, yeseva, figtree, caprasimo, dmSans, kiwi, karla, fredoka, mono].map((f) => f.variable).join(" ");
 
 export const metadata: Metadata = {
   title: "BookWorm · Feed it your syllabus",
@@ -36,15 +39,15 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7F1F2" },
-    { media: "(prefers-color-scheme: dark)", color: "#16080D" },
+    { media: "(prefers-color-scheme: light)", color: "#FFF3F6" },
+    { media: "(prefers-color-scheme: dark)", color: "#1C0F13" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <ClerkProvider afterSignOutUrl="/sign-in" appearance={clerkAppearance}>
-      <html lang="en" data-variant={DEFAULT_VARIANT} className={fontVars} suppressHydrationWarning>
+      <html lang="en" data-variant={DEFAULTS.variant} data-type={DEFAULTS.type} className={fontVars} suppressHydrationWarning>
         <head>
           <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         </head>

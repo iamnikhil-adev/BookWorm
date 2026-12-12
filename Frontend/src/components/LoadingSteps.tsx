@@ -1,7 +1,7 @@
 "use client";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check } from "lucide-react";
-import { WormLoader } from "@/components/Worm";
+import { BookLoader } from "@/components/BookLoaders";
 
 interface LoadingStepsProps {
   currentStep: string;
@@ -11,8 +11,8 @@ interface LoadingStepsProps {
 
 export function LoadingSteps({ currentStep, completedSteps, estimatedSeconds }: LoadingStepsProps) {
   return (
-    <div role="status" className="flex flex-col items-center py-20 text-center">
-      <WormLoader className="h-20 w-20" />
+    <div role="status" className="flex flex-col items-center rounded-sheet bg-cloth px-6 py-12 text-center text-cloth-fg sm:py-16">
+      <BookLoader />
       <AnimatePresence mode="wait">
         <motion.p
           key={currentStep}
@@ -25,12 +25,12 @@ export function LoadingSteps({ currentStep, completedSteps, estimatedSeconds }: 
           {currentStep}
         </motion.p>
       </AnimatePresence>
-      {estimatedSeconds && <p className="mt-3 text-sm text-ink-3">About {estimatedSeconds} seconds</p>}
+      {estimatedSeconds && <p className="mt-3 text-sm opacity-85">About {estimatedSeconds} seconds</p>}
       {completedSteps.length > 0 && (
-        <ul className="mt-8 flex flex-col gap-2 text-[15px] text-ink-2">
+        <ul className="mt-8 flex flex-col gap-2 text-left text-[15px]">
           {completedSteps.map((step) => (
             <li key={step} className="flex items-center gap-2.5">
-              <Check size={16} className="text-good" /> {step}
+              <Check size={16} className="shrink-0" /> {step}
             </li>
           ))}
         </ul>

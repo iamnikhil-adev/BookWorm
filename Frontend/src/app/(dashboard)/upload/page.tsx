@@ -8,11 +8,11 @@ import { uploadSyllabus, APIError } from "@/lib/api";
 import type { SyllabusUploadState } from "@/types";
 
 const PARSE_STEPS = [
-  "Uploading file…",
-  "Reading PDF content…",
-  "Identifying subjects and units…",
-  "Mapping topics and subtopics…",
-  "Finalising syllabus structure…",
+  "Uploading file",
+  "Reading PDF content",
+  "Identifying subjects and units",
+  "Mapping topics and subtopics",
+  "Finalising syllabus structure",
 ];
 
 export default function UploadPage() {

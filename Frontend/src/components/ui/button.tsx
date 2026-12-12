@@ -4,19 +4,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50 disabled:cursor-not-allowed",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-ctl font-semibold transition duration-200 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45",
   {
     variants: {
       variant: {
-        default:  "bg-brand-500 text-white hover:bg-brand-600 shadow-sm hover:shadow-brand-500/30 hover:shadow-md hover:-translate-y-0.5",
-        outline:  "border border-border bg-transparent text-ink hover:bg-brand-50 dark:hover:bg-brand-500/10 hover:border-brand-200 dark:border-brand-500/30",
-        ghost:    "text-ink-2 hover:bg-brand-50 dark:hover:bg-brand-500/10 hover:text-brand-600",
-        link:     "text-brand-500 underline-offset-4 hover:underline",
+        default: "bg-primary text-primary-fg hover:bg-ink hover:text-page",
+        accent:  "bg-accent text-accent-fg hover:bg-ink hover:text-page",
+        outline: "border border-border bg-surface text-ink hover:border-ink",
+        ghost:   "text-ink-2 hover:bg-muted hover:text-ink",
       },
       size: {
-        sm:      "h-8  px-3 text-xs",
-        default: "h-10 px-5 text-sm",
-        lg:      "h-12 px-7 text-base",
+        sm:      "h-9 px-4 text-[13px]",
+        default: "h-11 px-5 text-sm",
+        lg:      "h-14 px-7 text-base",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

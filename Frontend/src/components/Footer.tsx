@@ -1,31 +1,38 @@
 import Link from "next/link";
-import { BookOpen as LogoIcon } from "lucide-react";
 
-const links = [
-  { label: "Privacy", href: "/privacy" },
-  { label: "Terms",   href: "/terms"   },
+const LINKS = [
+  { label: "How it works", href: "/#how" },
+  { label: "Sign in", href: "/sign-in" },
   { label: "Contact", href: "/contact" },
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
 ];
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-surface py-6">
-      <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-6 sm:flex-row">
-        <Link href="/" className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-brand-500">
-            <LogoIcon size={14} className="text-white" />
-          </div>
-          <span className="font-display text-sm font-bold text-ink">BookWorm</span>
-        </Link>
-        <p className="text-xs text-ink-3">© 2025 BookWorm · Built for Indian engineering students</p>
-        <nav className="flex gap-4">
-          {links.map((l) => (
-            <Link key={l.label} href={l.href}
-              className="text-xs text-ink-3 transition-colors hover:text-brand-600">
-              {l.label}
-            </Link>
-          ))}
-        </nav>
+    <footer className="overflow-hidden bg-night px-5 pt-14 text-night-fg sm:px-8">
+      <div className="mx-auto max-w-[1300px]">
+        <div className="flex flex-col justify-between gap-8 text-[15px] sm:flex-row">
+          <p className="max-w-xs leading-relaxed opacity-80">
+            Made for Indian engineering students who were handed a PDF and wished luck.
+          </p>
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-3">
+            {LINKS.map((l) => (
+              <Link key={l.label} href={l.href} className="underline decoration-transparent underline-offset-4 transition-colors hover:decoration-accent">
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <p className="mt-10 text-sm opacity-80">
+          © {new Date().getFullYear()} BookWorm. Designed and built by{" "}
+          <a href="https://github.com/iamnikhil-adev" target="_blank" rel="noopener noreferrer" className="font-semibold underline decoration-accent underline-offset-4">
+            Nikhil Chandwani
+          </a>
+        </p>
+        <p aria-hidden="true" className="-mb-[0.22em] mt-4 select-none whitespace-nowrap text-center font-display leading-none tracking-[-0.04em] text-accent [font-size:calc(22vw*var(--d-scale)*0.9)] [font-weight:var(--d-weight)]">
+          BookWorm
+        </p>
       </div>
     </footer>
   );

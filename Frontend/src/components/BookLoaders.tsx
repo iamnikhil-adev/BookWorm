@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionStyle, type MotionValue } from "framer-motion";
-import { useChoice } from "@/components/VariantSwitcher";
-import type { LoaderId } from "@/lib/themes";
+import { useEffect, useState } from "react";
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionStyle, type MotionValue } from "framer-motion";
 import css from "./BookLoaders.module.css";
 
 const worm = { fill: "none", stroke: "rgb(var(--accent))", strokeLinecap: "round" } as const;
@@ -83,7 +81,6 @@ const FLAT = "M-58 0 C-24 0 24 0 58 0";
 const ARCH = "M-30 0 C-46 -84 46 -84 30 0";
 
 function Inch() {
-  const reduce = useReducedMotion();
   // Feet stay put on the shelf: each half step contracts by exactly what the shelf slides in that time.
   const step = { duration: 1.4, ease: "linear", repeat: Infinity } as const;
   return (
@@ -104,8 +101,8 @@ function Inch() {
         })}
       </g>
       <g transform="translate(160 128)">
-        <motion.path d={ARCH} animate={reduce ? undefined : { d: [FLAT, ARCH, FLAT] }} transition={step} {...worm} strokeWidth="24" />
-        <motion.circle cx={30} cy={-4} r="3" fill={eye} animate={reduce ? undefined : { cx: [61, 32, 61] }} transition={step} />
+        <motion.path initial={{ d: FLAT }} animate={{ d: [FLAT, ARCH, FLAT] }} transition={step} {...worm} strokeWidth="24" />
+        <motion.circle cy={-4} r="3" fill={eye} initial={{ cx: 61 }} animate={{ cx: [61, 32, 61] }} transition={step} />
       </g>
     </svg>
   );
@@ -138,11 +135,31 @@ function Stack() {
   );
 }
 
-const SCENES = { munch: Munch, flip: Flip, inch: Inch, stack: Stack };
+// How long each scene stays: whole loops, so none is cut off halfway.
+const SCENES = [
+  { Scene: Munch, ms: 5600 },
+  { Scene: Flip, ms: 4800 },
+  { Scene: Inch, ms: 5600 },
+  { Scene: Stack, ms: 6000 },
+];
 
-/** One bookworm scene. Without an id it plays the one picked in /design-lab. Decorative. */
-export function BookLoader({ id }: { id?: LoaderId }) {
-  const chosen = useChoice("loader");
-  const Scene = SCENES[id ?? chosen];
-  return <div aria-hidden="true" className="flex justify-center overflow-hidden"><Scene /></div>;
+/** The four bookworm scenes, one after another, starting over for as long as it is shown. Decorative. */
+export function BookLoader() {
+  const reduce = useReducedMotion();
+  const [index, setIndex] = useState(0);
+  const { Scene, ms } = SCENES[index];
+  useEffect(() => {
+    if (reduce) return;
+    const next = setTimeout(() => setIndex((index + 1) % SCENES.length), ms);
+    return () => clearTimeout(next);
+  }, [index, ms, reduce]);
+  return (
+    <div aria-hidden="true" className="flex h-[230px] w-full items-center justify-center overflow-hidden">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={index} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="flex w-full justify-center">
+          <Scene />
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
 }

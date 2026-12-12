@@ -1,27 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Caprasimo, DM_Sans, Figtree, Fredoka, Gabriela, Geist_Mono, Karla, Kiwi_Maru, Nunito, Yeseva_One } from "next/font/google";
+import { Figtree, Geist_Mono, Yeseva_One } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Splash } from "@/components/Splash";
-import { VariantSwitcher } from "@/components/VariantSwitcher";
 import { clerkAppearance } from "@/lib/clerkAppearance";
-import { BOOT_SCRIPT, DEFAULTS } from "@/lib/themes";
 import "./globals.css";
 
-// Only the default direction's fonts are preloaded; the browser fetches the
-// others when a variant that uses them is switched on.
-const gabriela = Gabriela({ subsets: ["latin"], weight: "400", variable: "--f-gabriela" });
-const nunito = Nunito({ subsets: ["latin"], variable: "--f-nunito" });
-const yeseva = Yeseva_One({ subsets: ["latin"], weight: "400", variable: "--f-yeseva", preload: false });
-const figtree = Figtree({ subsets: ["latin"], variable: "--f-figtree", preload: false });
-const caprasimo = Caprasimo({ subsets: ["latin"], weight: "400", variable: "--f-caprasimo", preload: false });
-const dmSans = DM_Sans({ subsets: ["latin"], variable: "--f-dm-sans", preload: false });
-const kiwi = Kiwi_Maru({ subsets: ["latin"], weight: "500", variable: "--f-kiwi", preload: false });
-const karla = Karla({ subsets: ["latin"], variable: "--f-karla", preload: false });
-const fredoka = Fredoka({ subsets: ["latin"], variable: "--f-fredoka", preload: false });
+const display = Yeseva_One({ subsets: ["latin"], weight: "400", variable: "--font-display" });
+const sans = Figtree({ subsets: ["latin"], variable: "--font-sans" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--f-mono", preload: false });
 
-const fontVars = [gabriela, nunito, yeseva, figtree, caprasimo, dmSans, kiwi, karla, fredoka, mono].map((f) => f.variable).join(" ");
+/** Runs before first paint, so a splash this session has already seen never flashes. */
+const BOOT_SCRIPT = `try{
+if(sessionStorage.getItem("bw-splash"))document.documentElement.dataset.splash="off";
+else sessionStorage.setItem("bw-splash","1");
+}catch(e){document.documentElement.dataset.splash="off"}`;
 
 export const metadata: Metadata = {
   title: "BookWorm · Feed it your syllabus",
@@ -39,15 +32,15 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFF3F6" },
-    { media: "(prefers-color-scheme: dark)", color: "#1C0F13" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F3FF" },
+    { media: "(prefers-color-scheme: dark)", color: "#130E21" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <ClerkProvider afterSignOutUrl="/sign-in" appearance={clerkAppearance}>
-      <html lang="en" data-variant={DEFAULTS.variant} data-type={DEFAULTS.type} className={fontVars} suppressHydrationWarning>
+      <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
         <head>
           <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         </head>
@@ -58,7 +51,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               Skip to main content
             </a>
             {children}
-            <VariantSwitcher />
           </ThemeProvider>
         </body>
       </html>

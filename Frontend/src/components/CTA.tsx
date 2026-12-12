@@ -1,36 +1,36 @@
 "use client";
-import Link from "next/link";
-import { motion } from "framer-motion";
-import { Upload } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
+import { useRef } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { motion, useMotionTemplate, useScroll, useTransform } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { Magnetic } from "@/components/LandingMotion";
+
+/** A bite that opens onto the accent as it scrolls into view. */
 export function CTA() {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "center 0.55"] });
+  const size = useTransform(scrollYProgress, [0, 1], [12, 90]);
+  const clipPath = useMotionTemplate`circle(${size}% at 50% 60%)`;
+
   return (
-    <section className="border-t border-border bg-page px-6 py-20">
+    <section ref={ref} className="px-3 py-16 sm:px-5 sm:py-24">
       <motion.div
-        className="mx-auto max-w-xl text-center"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5 }}
+        style={{ clipPath }}
+        className="mx-auto flex min-h-[560px] motion-reduce:![clip-path:none] max-w-[1360px] flex-col items-center justify-center rounded-sheet bg-accent px-6 py-20 text-center text-accent-fg"
       >
-        <span className="font-display text-[13px] font-semibold uppercase tracking-[0.14em] text-brand-500">
-          Unit 01 of your syllabus
-        </span>
-        <h2 className="mt-3 font-display text-[34px] font-bold tracking-tight text-ink">
-          Start with your syllabus.
-        </h2>
-        <p className="mx-auto mt-4 max-w-sm text-[16px] leading-relaxed text-ink-2">
-          Go from &quot;I don&apos;t know where to start&quot; to a full study plan in minutes.
+        <h2 className="d1 max-w-[9ch]">Start with unit one.</h2>
+        <p className="mt-7 max-w-md text-lg leading-relaxed opacity-85">
+          Go from “I don’t know where to start” to a full study plan in minutes.
         </p>
-        <Button asChild size="lg" className="mt-8">
-          <Link href="/upload">
-            <Upload size={16} /> Upload syllabus — it&apos;s free
-          </Link>
-        </Button>
-        <p className="mt-4 text-[13px] text-ink-3">
-          No credit card · Works for any Indian university
-        </p>
+        <div className="mt-9">
+          <Magnetic>
+            <Button asChild size="lg" className="bg-accent-fg text-accent hover:bg-page hover:text-ink">
+              <Link href="/upload">Upload your syllabus <ArrowRight size={18} /></Link>
+            </Button>
+          </Magnetic>
+        </div>
       </motion.div>
     </section>
   );

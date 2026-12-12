@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { WormMark } from "@/components/Logo";
 import { PROFILE_UPDATED_EVENT } from "@/components/ProfileBadge";
+import { Skeleton } from "@/components/Skeleton";
+import { PageHeader } from "@/components/StateComponents";
 import type { UserProfile } from "@/types";
 
 const EDUCATION_LEVELS = [
@@ -49,7 +51,7 @@ export default function ProfilePage() {
           });
         }
       })
-      .catch(() => setError("Could not load your profile — you can still fill it in below."))
+      .catch(() => setError("Could not load your profile. You can still fill it in below."))
       .finally(() => setLoading(false));
   }, []);
 
@@ -79,87 +81,67 @@ export default function ProfilePage() {
   const isComplete = form.name && form.education_level && form.course && form.university;
 
   return (
-    <div className="mx-auto max-w-screen-sm px-5 py-10">
-      <h1 className="font-display text-2xl font-bold text-ink">Your profile</h1>
-      <p className="mt-1 text-sm text-ink-2">
-        This helps BookWorm calibrate notes and MCQs to your course and year. It&apos;s
-        optional, but generated content will be more relevant once it&apos;s filled in.
-      </p>
+    <main className="wrap !max-w-[1080px]">
+      <PageHeader
+        title="Your profile"
+        sub="This helps BookWorm pitch notes and questions at your course and year. It’s optional, but what you get back will fit better once it’s filled in."
+      />
 
-      <Card className="mt-6">
-        <CardHeader>
-          <span className="text-sm font-semibold text-ink">Details</span>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {loading ? (
-            <p className="text-sm text-ink-3">Loading…</p>
-          ) : (
-            <>
-              <Field label="Name">
-                <input
-                  className="w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                  value={form.name}
-                  onChange={update("name")}
-                  placeholder="e.g. Rahul Sharma"
-                />
-              </Field>
+      <div className="grid items-start gap-10 lg:grid-cols-[5fr_6fr] lg:gap-16">
+        {/* Fills in as you type. Decorative, so hidden from screen readers. */}
+        <div aria-hidden="true" className="relative aspect-[8/5] overflow-hidden rounded-sheet bg-cloth p-6 text-cloth-fg shadow-float sm:p-8 lg:sticky lg:top-12">
+          <WormMark className="absolute -bottom-[14%] -right-[6%] h-[85%] w-auto" />
+          <div className="relative flex h-full flex-col justify-between">
+            <p className="text-[15px] font-medium">BookWorm library card</p>
+            <div className="max-w-[70%]">
+              <p className="d3 line-clamp-2 break-words">{form.name || "Your name"}</p>
+              <p className="mt-2 text-[15px] leading-snug opacity-85">
+                {[form.education_level, form.course].filter(Boolean).join(", ") || "Year and course"}
+                <br />
+                {form.university || "University"}
+              </p>
+            </div>
+          </div>
+        </div>
 
-              <Field label="Ongoing education">
-                <select
-                  className="w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                  value={form.education_level}
-                  onChange={update("education_level")}
-                >
-                  <option value="">Select…</option>
-                  {EDUCATION_LEVELS.map((lvl) => (
-                    <option key={lvl} value={lvl}>
-                      {lvl}
-                    </option>
-                  ))}
-                </select>
-              </Field>
+        {loading ? (
+          <Skeleton className="h-[420px]" />
+        ) : (
+          <form onSubmit={(e) => { e.preventDefault(); handleSave(); }} className="flex flex-col gap-5">
+            <Field label="Name">
+              <input className="field" autoComplete="name" value={form.name} onChange={update("name")} placeholder="e.g. Rahul Sharma" />
+            </Field>
+            <Field label="Ongoing education">
+              <select className="field" value={form.education_level} onChange={update("education_level")}>
+                <option value="">Select…</option>
+                {EDUCATION_LEVELS.map((lvl) => <option key={lvl} value={lvl}>{lvl}</option>)}
+              </select>
+            </Field>
+            <Field label="Course">
+              <input className="field" value={form.course} onChange={update("course")} placeholder="e.g. CS, MBA, MBBS" />
+            </Field>
+            <Field label="University or board">
+              <input className="field" value={form.university} onChange={update("university")} placeholder="e.g. SPPU, VTU, Mumbai University" />
+            </Field>
 
-              <Field label="Course">
-                <input
-                  className="w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                  value={form.course}
-                  onChange={update("course")}
-                  placeholder="e.g. CS, MBA, MBBS"
-                />
-              </Field>
-
-              <Field label="University / Board">
-                <input
-                  className="w-full rounded-lg border border-border bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                  value={form.university}
-                  onChange={update("university")}
-                  placeholder="e.g. SPPU, VTU, Mumbai University"
-                />
-              </Field>
-
-              {error && <p className="text-sm text-red-500">{error}</p>}
-              {savedAt && !error && <p className="text-sm text-emerald-600">Saved.</p>}
-              {!isComplete && (
-                <p className="text-xs text-amber-600">
-                  Complete all four fields so generated content can be tailored to you.
-                </p>
-              )}
-
-              <Button onClick={handleSave} disabled={saving} className="w-full">
-                {saving ? "Saving…" : "Save profile"}
-              </Button>
-            </>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+            {!isComplete && <p className="text-sm text-ink-2">Fill in all four so generated content can be tailored to you.</p>}
+            <div className="flex items-center gap-4">
+              <Button size="lg" disabled={saving}>{saving ? "Saving…" : "Save profile"}</Button>
+              <p role="status" className={`text-[15px] font-medium ${error ? "text-bad" : "text-good"}`}>
+                {error ?? (savedAt ? "Saved." : "")}
+              </p>
+            </div>
+          </form>
+        )}
+      </div>
+    </main>
   );
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-medium text-ink-2">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium text-ink-2">{label}</span>
       {children}
     </label>
   );

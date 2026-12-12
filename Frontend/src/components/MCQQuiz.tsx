@@ -1,20 +1,19 @@
 "use client";
 import { useState, useEffect } from "react";
-import { HelpCircle, CheckCircle2, XCircle, RotateCcw, Trophy, Zap, TrendingUp } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight, Check, RotateCcw, X } from "lucide-react";
 import type { MCQSet, MCQOption, MCQState, SuggestedDifficulty } from "@/types";
 import { generateMCQ, deleteMCQ, submitAttempt, getSuggestedDifficulty, APIError } from "@/lib/api";
 import { LoadingSteps } from "@/components/LoadingSteps";
 import { ErrorState, StaleWarning, IdleGenerateCard } from "@/components/StateComponents";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { WormBar } from "@/components/Worm";
 
 const REAL_STEPS = ["Sending to BookWorm…", "Writing question stems…", "Crafting plausible distractors…", "Validating output…"];
 const OPTIONS: MCQOption[] = ["A", "B", "C", "D"];
 
-const DIFFICULTY_STYLE: Record<string, string> = {
-  easy: "text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30",
-  medium: "text-amber-600 bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30",
-  hard: "text-red-600 bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30",
-};
+const DIFFICULTY_BADGE = { easy: "good", medium: "warn", hard: "bad" } as const;
 
 const DIFFICULTY_CHOICES: { value: SuggestedDifficulty; label: string }[] = [
   { value: "easy", label: "Easy" },
@@ -22,15 +21,6 @@ const DIFFICULTY_CHOICES: { value: SuggestedDifficulty; label: string }[] = [
   { value: "hard", label: "Hard" },
   { value: "mixed", label: "Mixed" },
 ];
-
-// Selected-state styling per difficulty — mirrors DIFFICULTY_STYLE's palette
-// so the picker and the in-quiz badge read as the same visual language.
-const DIFFICULTY_SELECTED_STYLE: Record<SuggestedDifficulty, string> = {
-  easy: "border-emerald-400 dark:border-emerald-500/50 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700",
-  medium: "border-amber-400 dark:border-amber-500/50 bg-amber-50 dark:bg-amber-500/10 text-amber-700",
-  hard: "border-red-400 dark:border-red-500/50 bg-red-50 dark:bg-red-500/10 text-red-700",
-  mixed: "border-brand-400 dark:border-brand-500/50 bg-brand-50 dark:bg-brand-500/10 text-brand-700",
-};
 
 interface MCQQuizProps {
   topicId: string;
@@ -166,6 +156,18 @@ export function MCQQuiz({ topicId, topicName, subject, syllabusContext = [], syl
     }
   };
 
+  // A to D or 1 to 4 picks an option. Enter then works because Next takes focus.
+  useEffect(() => {
+    if (status !== "in_progress") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      const option = OPTIONS[Number(e.key) - 1] ?? OPTIONS.find((o) => o === e.key.toUpperCase());
+      if (option) handleAnswer(option);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   const handleReset = () => {
     setStatus("idle");
     setData(null);
@@ -176,51 +178,44 @@ export function MCQQuiz({ topicId, topicName, subject, syllabusContext = [], syl
   if (status === "idle") {
     const pickedDescription =
       selectedDifficulty === "mixed"
-        ? "10 questions, mix of easy, medium, and hard."
-        : `10 ${selectedDifficulty} questions.`;
+        ? "Ten questions, a mix of easy, medium and hard."
+        : `Ten ${selectedDifficulty} questions.`;
 
     return (
-      <div className="flex flex-col items-center gap-4">
-        <div className="flex flex-wrap items-center justify-center gap-1.5">
-          {DIFFICULTY_CHOICES.map(({ value, label }) => {
-            const isSelected = selectedDifficulty === value;
-            return (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setSelectedDifficulty(value)}
-                aria-pressed={isSelected}
-                className={`rounded-full border px-3 py-1 text-[12px] font-semibold transition-colors ${
-                  isSelected
-                    ? DIFFICULTY_SELECTED_STYLE[value]
-                    : "border-border bg-surface text-ink-2 hover:border-brand-200 dark:border-brand-500/30 hover:text-brand-600"
-                }`}
-              >
-                {label}
-              </button>
-            );
-          })}
+      <IdleGenerateCard
+        label="Start quiz"
+        title="See what stuck."
+        description={`${pickedDescription} You get the reasoning after each one.`}
+        estimatedTime="15 to 25 seconds"
+        onGenerate={() => generate()}
+      >
+        <div role="group" aria-label="Difficulty" className="flex flex-wrap gap-2">
+          {DIFFICULTY_CHOICES.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setSelectedDifficulty(value)}
+              aria-pressed={selectedDifficulty === value}
+              className={`h-10 rounded-ctl border px-4 text-sm font-semibold transition-colors focus-visible:outline-current ${
+                selectedDifficulty === value
+                  ? "border-cloth-fg bg-cloth-fg text-cloth"
+                  : "border-cloth-fg/40 hover:border-cloth-fg"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
-
-        <IdleGenerateCard
-          label="Start Quiz"
-          description={`${topicName} — ${pickedDescription}`}
-          estimatedTime="~15–25 seconds"
-          onGenerate={() => generate()}
-          icon={<HelpCircle size={22} />}
-        />
-
         {suggested && selectedDifficulty !== suggested && (
           <button
             type="button"
             onClick={() => setSelectedDifficulty(suggested)}
-            className="flex items-center gap-1.5 rounded-full border border-brand-200 dark:border-brand-500/30 bg-brand-50 dark:bg-brand-500/10 px-3 py-1 text-[11px] font-medium text-brand-600 transition-colors hover:border-brand-300 dark:border-brand-500/40 hover:bg-brand-100"
+            className="mt-4 text-left text-sm underline underline-offset-4 focus-visible:outline-current"
           >
-            <TrendingUp size={11} />
-            Based on your past attempts, you might be ready for {suggested} — tap to use it
+            Going by your past attempts, try {suggested}.
           </button>
         )}
-      </div>
+      </IdleGenerateCard>
     );
   }
 
@@ -243,36 +238,40 @@ export function MCQQuiz({ topicId, topicName, subject, syllabusContext = [], syl
     const total = data.questions.length;
     const pct = Math.round((correct / total) * 100);
     return (
-      <div className="flex flex-col items-center gap-6 py-10 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500">
-          <Trophy size={26} className="text-white" />
+      <div className="max-w-3xl">
+        <div className="rounded-sheet bg-cloth p-7 text-cloth-fg sm:p-10">
+          <h2 className="d1 nums">{correct}/{total}</h2>
+          <p className="mb-6 mt-3 text-lg">
+            {pct >= 80 ? "That one’s in the bag." : pct >= 50 ? "Getting there. Review the misses below." : "Worth another read before you retry."}
+          </p>
+          <WormBar value={pct} label={`${pct}% correct`} tone="bg-accent" />
         </div>
-        <div>
-          <p className="font-display text-3xl font-bold text-ink">{correct}/{total}</p>
-          <p className="mt-1 text-sm text-ink-2">{pct}% correct on {topicName}</p>
-        </div>
-        {/* Per-question review */}
-        <div className="w-full max-w-md flex flex-col gap-2">
+        <ol className="mt-8 divide-y divide-border">
           {data.questions.map((q, i) => {
-            const userAns = answers[i];
-            const isCorrect = userAns === q.correct;
+            const isCorrect = answers[i] === q.correct;
             return (
-              <div key={q.id} className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 ${isCorrect ? "border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10" : "border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10"}`}>
-                {isCorrect
-                  ? <CheckCircle2 size={15} className="text-emerald-500 shrink-0" />
-                  : <XCircle size={15} className="text-red-400 shrink-0" />}
-                <p className="text-[13px] text-ink text-left leading-snug line-clamp-2">{q.question}</p>
-                {!isCorrect && (
-                  <span className="ml-auto text-[12px] font-semibold text-emerald-700 shrink-0">
-                    {q.correct}
-                  </span>
-                )}
-              </div>
+              <li key={q.id} className="flex items-start gap-4 py-4">
+                <span
+                  role="img"
+                  aria-label={isCorrect ? "Correct" : "Wrong"}
+                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${isCorrect ? "bg-good/15 text-good" : "bg-bad/15 text-bad"}`}
+                >
+                  {isCorrect ? <Check size={14} /> : <X size={14} />}
+                </span>
+                <div>
+                  <p className="text-[15px] leading-snug">{q.question}</p>
+                  {!isCorrect && (
+                    <p className="mt-1.5 text-sm text-ink-2">
+                      Answer: <span className="font-semibold text-good">{q.correct}. {q.options[q.correct]}</span>
+                    </p>
+                  )}
+                </div>
+              </li>
             );
           })}
-        </div>
-        <Button variant="outline" size="sm" onClick={handleReset}>
-          <RotateCcw size={13} /> Try Again
+        </ol>
+        <Button variant="outline" onClick={handleReset} className="mt-6">
+          <RotateCcw size={15} /> Try again
         </Button>
       </div>
     );
@@ -285,84 +284,72 @@ export function MCQQuiz({ topicId, topicName, subject, syllabusContext = [], syl
   const total = data.questions.length;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="max-w-3xl">
       {status === "stale" && <StaleWarning onRegenerate={handleRegenerate} />}
 
-      {/* Progress bar */}
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-ink-2">Question {currentIndex + 1} of {total}</span>
-            {currentIndex === 0 && !isAnswered && wasCached && (
-              <span className="flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
-                <Zap size={9} /> Instant (cached)
-              </span>
-            )}
-            {currentIndex === 0 && !isAnswered && !wasCached && (
-              <span className="rounded-full bg-brand-50 dark:bg-brand-500/10 border border-brand-200 dark:border-brand-500/30 px-2 py-0.5 text-[10px] font-semibold text-brand-600">
-                Live · BookWorm
-              </span>
-            )}
+      <div className="flex items-center justify-between text-sm text-ink-2">
+        <span className="nums">
+          Question {currentIndex + 1} of {total}{currentIndex === 0 && wasCached ? ", from your saved set" : ""}
+        </span>
+        <Badge variant={DIFFICULTY_BADGE[question.difficulty]} className="capitalize">{question.difficulty}</Badge>
+      </div>
+      <WormBar className="mt-3" value={((currentIndex + (isAnswered ? 1 : 0)) / total) * 100} label="Quiz progress" />
+
+      <motion.div
+        key={currentIndex}
+        initial={{ opacity: 0, x: 24 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <h2 className="mt-10 text-2xl font-semibold leading-snug tracking-tight sm:text-[28px]">{question.question}</h2>
+
+        <div className="mt-8 flex flex-col gap-3">
+          {OPTIONS.map((opt) => {
+            const isSelected = userAnswer === opt;
+            const isCorrectOpt = opt === question.correct;
+            let style = "border-border bg-surface hover:border-primary";
+            let letter = "bg-muted text-ink-2 group-hover:bg-primary group-hover:text-primary-fg";
+            if (isAnswered) {
+              if (isCorrectOpt) { style = "border-good bg-good/10 font-medium"; letter = "bg-good text-page"; }
+              else if (isSelected) { style = "border-bad bg-bad/10"; letter = "bg-bad text-page"; }
+              else { style = "border-border text-ink-3"; letter = "bg-muted text-ink-3"; }
+            }
+            return (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => handleAnswer(opt)}
+                disabled={isAnswered}
+                className={`group flex min-h-[60px] items-center gap-4 rounded-box border-2 px-4 py-3 text-left transition-colors ${style}`}
+              >
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[min(var(--r-ctl),12px)] text-sm font-bold transition-colors ${letter}`}>
+                  {isAnswered && isCorrectOpt ? <Check size={17} /> : isAnswered && isSelected ? <X size={17} /> : opt}
+                </span>
+                <span className="text-base leading-snug">{question.options[opt]}</span>
+              </button>
+            );
+          })}
+        </div>
+      </motion.div>
+
+      {isAnswered ? (
+        <motion.div
+          role="status"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-8 flex flex-wrap items-end justify-between gap-6"
+        >
+          <div>
+            <p className="text-[17px] font-semibold">{userAnswer === question.correct ? "Right." : `Not quite. It’s ${question.correct}.`}</p>
+            <p className="mt-2 max-w-[60ch] text-base leading-relaxed text-ink-2">{question.explanation}</p>
           </div>
-          <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${DIFFICULTY_STYLE[question.difficulty]}`}>
-            {question.difficulty}
-          </span>
-        </div>
-        <div className="h-1.5 w-full rounded-full bg-border">
-          <div
-            className="h-1.5 rounded-full bg-brand-500 transition-all duration-300"
-            style={{ width: `${((currentIndex + (isAnswered ? 1 : 0)) / total) * 100}%` }}
-          />
-        </div>
-      </div>
-
-      {/* Question */}
-      <p className="text-[15px] font-medium text-ink leading-snug">{question.question}</p>
-
-      {/* Options */}
-      <div className="flex flex-col gap-2.5">
-        {OPTIONS.map((opt) => {
-          const isSelected = userAnswer === opt;
-          const isCorrectOpt = opt === question.correct;
-          let style = "border-border bg-surface text-ink hover:border-brand-300 dark:border-brand-500/40 hover:bg-brand-50 dark:hover:bg-brand-500/10";
-          if (isAnswered) {
-            if (isCorrectOpt) style = "border-emerald-400 dark:border-emerald-500/50 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 font-medium";
-            else if (isSelected) style = "border-red-300 dark:border-red-500/40 bg-red-50 dark:bg-red-500/10 text-red-700";
-            else style = "border-border bg-surface text-ink-3";
-          }
-          return (
-            <button
-              key={opt}
-              onClick={() => handleAnswer(opt)}
-              disabled={isAnswered}
-              className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-left transition-all duration-150 ${style} ${isAnswered ? "cursor-default" : "cursor-pointer"}`}
-            >
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[11px] font-bold mt-0.5">
-                {opt}
-              </span>
-              <span className="text-[14px] leading-snug">{question.options[opt]}</span>
-              {isAnswered && isCorrectOpt && <CheckCircle2 size={15} className="ml-auto shrink-0 text-emerald-500 mt-0.5" />}
-              {isAnswered && isSelected && !isCorrectOpt && <XCircle size={15} className="ml-auto shrink-0 text-red-400 mt-0.5" />}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Explanation */}
-      {isAnswered && (
-        <div className="rounded-xl border border-brand-200 dark:border-brand-500/30 bg-brand-50 dark:bg-brand-500/10 p-4">
-          <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-brand-400">Explanation</p>
-          <p className="text-[13px] text-brand-800 leading-relaxed">{question.explanation}</p>
-        </div>
-      )}
-
-      {/* Next button */}
-      {isAnswered && (
-        <div className="flex justify-end">
-          <Button size="sm" onClick={handleNext}>
-            {currentIndex < total - 1 ? "Next Question →" : "See Results"}
+          <Button size="lg" autoFocus onClick={handleNext} className="ml-auto">
+            {currentIndex < total - 1 ? "Next question" : "See results"} <ArrowRight size={18} />
           </Button>
-        </div>
+        </motion.div>
+      ) : (
+        <p className="mt-6 hidden text-sm text-ink-3 lg:block">Press A, B, C or D to answer, then Enter for the next one.</p>
       )}
     </div>
   );

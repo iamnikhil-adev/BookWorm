@@ -1,41 +1,35 @@
-import Link from "next/link";
-import { BookOpen as LogoIcon, Mail, Github } from "lucide-react";
+import { ArrowUpRight, Github, Mail } from "lucide-react";
+import { InfoPage } from "@/components/InfoPage";
 
 export const metadata = { title: "Contact · BookWorm" };
 
+const WAYS = [
+  { icon: Mail, label: "Email", value: "support@studyos.app", href: "mailto:support@studyos.app" },
+  { icon: Github, label: "GitHub", value: "iamnikhil-adev/BookWorm", href: "https://github.com/iamnikhil-adev/BookWorm" },
+];
+
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-2xl px-6 py-16">
-      <Link href="/" className="mb-8 flex items-center gap-2">
-        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-brand-500">
-          <LogoIcon size={14} className="text-white" />
-        </div>
-        <span className="font-display text-sm font-bold text-ink">BookWorm</span>
-      </Link>
-
-      <h1 className="font-display text-2xl font-bold text-ink">Contact</h1>
-      <p className="mt-2 text-sm text-ink-2">
-        Questions, feedback, or found a bug? Reach out through either of these.
-      </p>
-
-      <div className="mt-8 flex flex-col gap-3">
-        <a
-          href="mailto:support@studyos.app"
-          className="flex items-center gap-3 rounded-xl border border-border bg-surface p-4 text-sm text-ink hover:border-brand-300 dark:border-brand-500/40 transition-colors"
-        >
-          <Mail size={16} className="text-brand-500" />
-          support@studyos.app
-        </a>
-        <a
-          href="https://github.com/iamnikhil-adev/BookWorm"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-3 rounded-xl border border-border bg-surface p-4 text-sm text-ink hover:border-brand-300 dark:border-brand-500/40 transition-colors"
-        >
-          <Github size={16} className="text-brand-500" />
-          github.com/iamnikhil-adev/BookWorm
-        </a>
-      </div>
-    </div>
+    <InfoPage title="Say hello." intro="Questions, feedback, or found a bug? Reach out through either of these.">
+      <ul className="border-t border-border">
+        {WAYS.map(({ icon: Icon, label, value, href }) => (
+          <li key={label} className="border-b border-border">
+            <a
+              href={href}
+              {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className="group flex items-center gap-5 py-7 transition-[padding] duration-300 ease-out hover:pl-3"
+            >
+              <Icon size={22} className="shrink-0 text-primary" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm text-ink-3">{label}</span>
+                <span className="d4 block truncate">{value}</span>
+              </span>
+              <ArrowUpRight size={22} className="shrink-0 text-ink-3 transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-ink" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-8 text-[15px] text-ink-2">BookWorm is designed and built by Nikhil Chandwani.</p>
+    </InfoPage>
   );
 }

@@ -5,12 +5,10 @@ import { ingestReferenceMaterial, AgenticError } from "@/lib/agentic";
 import { withApiHandler, ApiContext } from "@/lib/apiHandler";
 import type { RowDataPacket } from "mysql2";
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB — same limit as syllabus upload
+const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4 MB — same limit as syllabus upload
 
-// See the comment on maxDuration in app/api/notes/generate/route.ts. Same
-// caveat as app/api/upload/route.ts applies — this route's AgenticService
-// call budget (210s) also exceeds this ceiling.
-export const maxDuration = 60;
+// See the comment on maxDuration in app/api/notes/generate/route.ts.
+export const maxDuration = 300;
 
 /**
  * Confirms `syllabusId` belongs to `userId` before any read/write against
@@ -91,7 +89,7 @@ export const POST = withApiHandler(
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      return NextResponse.json({ detail: "File exceeds 10 MB limit." }, { status: 400 });
+      return NextResponse.json({ detail: "File exceeds 4 MB limit." }, { status: 400 });
     }
 
     try {

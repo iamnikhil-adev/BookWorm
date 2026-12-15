@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
-import { FileText, ChevronRight, Zap } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import type { Note, NotesState } from "@/types";
 import { generateNotes, deleteNotes, APIError } from "@/lib/api";
 import { LoadingSteps } from "@/components/LoadingSteps";
 import { EmptyState, ErrorState, StaleWarning, FormulaBlock, IdleGenerateCard } from "@/components/StateComponents";
+import { Button } from "@/components/ui/button";
 
 const REAL_STEPS = [
   "Sending to BookWorm…",
@@ -94,11 +95,11 @@ export function NotesView({
   if (status === "idle") {
     return (
       <IdleGenerateCard
-        label="Generate Notes"
-        description={`AI-structured notes for "${topicName}" — sections, formulas, and key points.`}
-        estimatedTime="~20–30 seconds"
+        label="Generate notes"
+        title="Make the notes."
+        description={`Sections, formulas and key points for ${topicName}, written from your syllabus.`}
+        estimatedTime="20 to 30 seconds"
         onGenerate={() => generate()}
-        icon={<FileText size={22} />}
       />
     );
   }
@@ -128,86 +129,49 @@ export function NotesView({
 
   // ── Success ────────────────────────────────────────────────────────────────
 
+  const made = new Date(data.generated_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+
   return (
-    <div className="flex flex-col gap-6">
-      {status === "stale" && (
-        <StaleWarning onRegenerate={handleRegenerate} />
-      )}
+    <div className="max-w-[1080px]">
+      {status === "stale" && <StaleWarning onRegenerate={handleRegenerate} />}
 
-      {/* Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h2 className="font-display text-lg font-bold text-ink">{data.topic}</h2>
-          <div className="mt-1 flex items-center gap-2">
-            <p className="text-xs text-ink-3">
-              {data.subject} · Generated {new Date(data.generated_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
-            </p>
-            {wasCached && (
-              <span className="flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
-                <Zap size={9} /> Instant (cached)
-              </span>
-            )}
-            {!wasCached && (
-              <span className="rounded-full bg-brand-50 dark:bg-brand-500/10 border border-brand-200 dark:border-brand-500/30 px-2 py-0.5 text-[10px] font-semibold text-brand-600">
-                Live · BookWorm
-              </span>
-            )}
-          </div>
-        </div>
-        <button
-          onClick={handleRegenerate}
-          className="text-xs text-brand-500 hover:text-brand-700 font-medium transition-colors"
-        >
-          Regenerate
-        </button>
+      <div className="mb-10 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-2">
+        <p>{wasCached ? `Saved copy from ${made}` : `Freshly made, ${made}`}</p>
+        <Button size="sm" variant="ghost" onClick={handleRegenerate}>
+          <RefreshCw size={14} /> Regenerate
+        </Button>
       </div>
 
-      {/* Sections */}
-      <div className="flex flex-col gap-5">
-        {data.sections.map((section, i) => (
-          <div key={i} className="rounded-xl border border-border bg-surface p-5">
-            <h3 className="mb-3 font-display text-[15px] font-semibold text-ink">
-              {section.heading}
-            </h3>
-            <div className="prose prose-sm max-w-none text-ink-2 leading-relaxed text-[14px] whitespace-pre-wrap">
-              {section.content}
-            </div>
+      {/* The text runs down one column; key points sit in the margin, like handwritten notes. */}
+      {data.sections.map((section, i) => (
+        <section key={i} className="mb-14 grid gap-x-14 gap-y-6 xl:grid-cols-[minmax(0,66ch)_1fr]">
+          <div>
+            <h2 className="d3">{section.heading}</h2>
+            <div className="mt-4 max-w-[66ch] whitespace-pre-wrap text-[17px] leading-[1.7] text-ink-2">{section.content}</div>
             {section.formula && <FormulaBlock formula={section.formula} />}
-            {section.key_points.length > 0 && (
-              <div className="mt-4 rounded-lg bg-page p-3">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-ink-3">Key Points</p>
-                <ul className="flex flex-col gap-1.5">
-                  {section.key_points.map((pt, j) => (
-                    <li key={j} className="flex items-start gap-2 text-[13px] text-ink-2">
-                      <ChevronRight size={13} className="mt-0.5 shrink-0 text-brand-400" />
-                      {pt}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </div>
-        ))}
-      </div>
+          {section.key_points.length > 0 && (
+            <aside aria-label={`Key points: ${section.heading}`} className="xl:pt-3">
+              <p className="inline-block rounded-[0.2em] bg-accent px-2 py-0.5 text-sm font-semibold text-accent-fg">Remember</p>
+              <ul className="mt-3 flex flex-col divide-y divide-border">
+                {section.key_points.map((pt, j) => (
+                  <li key={j} className="py-2.5 text-[15px] leading-snug text-ink first:pt-0">{pt}</li>
+                ))}
+              </ul>
+            </aside>
+          )}
+        </section>
+      ))}
 
-      {/* Summary */}
-      <div className="rounded-xl border border-brand-200 dark:border-brand-500/30 bg-brand-50 dark:bg-brand-500/10 p-5">
-        <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-brand-400">Summary</p>
-        <p className="text-[14px] leading-relaxed text-brand-800">{data.summary}</p>
-      </div>
+      <section className="rounded-sheet bg-cloth p-7 text-cloth-fg sm:p-10">
+        <h2 className="d3">In short</h2>
+        <p className="mt-4 max-w-[62ch] text-lg leading-relaxed">{data.summary}</p>
+      </section>
 
-      {/* Related topics */}
       {data.related_topics.length > 0 && (
-        <div>
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-ink-3">Related Topics</p>
-          <div className="flex flex-wrap gap-2">
-            {data.related_topics.map((t) => (
-              <span key={t} className="rounded-full border border-border bg-page px-3 py-1 text-xs font-medium text-ink-2 hover:border-brand-300 dark:border-brand-500/40 hover:text-brand-600 transition-colors cursor-pointer">
-                {t}
-              </span>
-            ))}
-          </div>
-        </div>
+        <p className="mt-8 max-w-[66ch] text-[15px] leading-relaxed text-ink-2">
+          <span className="font-semibold text-ink">Goes with:</span> {data.related_topics.join(", ")}
+        </p>
       )}
     </div>
   );

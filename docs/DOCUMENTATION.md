@@ -35,7 +35,7 @@ service and never has been — Next.js Route Handlers *are* the backend.
                      │ HS256 service JWT (INTERNAL_SERVICE_JWT_SECRET)
                      ▼
 ┌─────────────────────────────────────────────┐
-│  AgenticService — Python / FastAPI (Render)  │
+│  AgenticService — Python / FastAPI (Vercel)  │
 │  Pure AI layer. No database, no browser access │
 │                                                │
 │  • pdfplumber → PyMuPDF text extraction        │
@@ -46,7 +46,7 @@ service and never has been — Next.js Route Handlers *are* the backend.
                      │
         ┌────────────┴────────────┐
         ▼                          ▼
-  MySQL (Aiven)              Qdrant (Cloud)
+  MySQL (TiDB Cloud)         Qdrant (Cloud)
   app data + cache           reference-material
                               embeddings (RAG)
 ```
@@ -63,8 +63,8 @@ exactly once in MySQL rather than re-paid on every page view.
 |---|---|---|
 | Where does routing/caching logic live? | Next.js Route Handlers | One deploy target on Vercel; no separate Node gateway process to run or pay for |
 | Where does AI logic live? | Separate Python/FastAPI service | Best AI-library ecosystem (LangChain/LangGraph, PDF libs); long-running LLM calls don't suit serverless functions the way Route Handlers do |
-| Where's the data? | MySQL (Aiven) | Survives redeploys, unlike file-based SQLite; every free host supports it |
-| Where are reference-material vectors? | Qdrant Cloud | Render's free web service has **ephemeral disk** — anything persisted locally (the old ChromaDB approach) is wiped on every spin-down/redeploy. Qdrant Cloud's free tier persists independently of the backend process |
+| Where's the data? | MySQL-compatible (TiDB Cloud) | Survives redeploys, unlike file-based SQLite; every free host supports it |
+| Where are reference-material vectors? | Qdrant Cloud | Vercel functions have a **read-only disk**, so nothing can be persisted locally. Qdrant Cloud's free tier persists independently of the backend process |
 
 ## 2. AgenticService internals
 
@@ -203,10 +203,10 @@ belongs to someone else).
 |---|---|---|
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Yes | From the Clerk dashboard |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `..._SIGN_UP_URL`, `..._SIGN_IN_FALLBACK_REDIRECT_URL`, `..._SIGN_UP_FALLBACK_REDIRECT_URL` | Yes | Clerk routing config |
-| `DATABASE_URL` | Yes | `mysql://user:pass@host:port/db`. Strip `?ssl-mode=REQUIRED` if present — not compatible with `mysql2`'s connection options as-is |
+| `DATABASE_URL` | Yes | `mysql://user:pass@host:port/db`. For TiDB Cloud add `?ssl={"rejectUnauthorized":true}` (`scripts/vercel-env.mjs` does this). Strip `?ssl-mode=REQUIRED` if present, `mysql2` rejects it |
 | `DB_POOL_SIZE` | No (default 10) | Connection pool size |
-| `DB_SSL_CA` | Only for TLS-enforcing hosts (Aiven) | Full PEM contents of the CA cert |
-| `AGENTIC_SERVICE_URL` | Yes | Must be the **live Render URL** in production — a `localhost` value here in Vercel is a common misconfiguration |
+| `DB_SSL_CA` | Only for hosts whose certificate is not publicly trusted | Full PEM contents of the CA cert |
+| `AGENTIC_SERVICE_URL` | Yes | Must be the **live AgenticService URL** in production — a `localhost` value here in Vercel is a common misconfiguration |
 | `INTERNAL_SERVICE_JWT_SECRET` | Yes | Must exactly match the AgenticService's copy of this value |
 | `NEXT_PUBLIC_USE_REAL_API` | Yes (`true`) | |
 
@@ -222,7 +222,7 @@ belongs to someone else).
 | `QDRANT_LOCAL_PATH` | No (default `vector_db`) | Local fallback path |
 | `INTERNAL_SERVICE_JWT_SECRET` | Yes in production | Must match the Frontend's copy |
 | `ALLOWED_ORIGINS` | Yes | Comma-separated list of origins allowed to call this service (CORS) |
-| `PORT` | No | Render sets this automatically |
+| `PORT` | No | Local runs only |
 
 ## 6. Free-tier constraints (and why they shaped the code)
 
@@ -245,13 +245,9 @@ tiers. That constraint directly explains several non-obvious decisions:
 - **Qdrant Cloud instead of local Chroma.** Render's free web service has
   ephemeral disk — anything persisted to it is wiped on every
   spin-down/redeploy. Qdrant Cloud's free tier persists independently.
-- **Cold starts are expected, not a bug.** Render's free tier spins the
-  service down after 15 minutes of inactivity; the next request pays a
-  30–60s wake-up cost. A cron job pings the service to reduce this, but
-  the current ping interval (hourly) is less frequent than the 15-minute
-  sleep window, so cold starts still happen in practice — tightening this
-  interval is an open item (see `README.md`'s "on the horizon" notes if
-  present, or the project's own tracking).
+- **Uploads stop at 4 MB.** Vercel rejects request bodies over 4.5 MB on
+  the free plan.
+- **Requests stop at 300s.** That is the free plan's limit per function.
 
 If BookWorm ever needs to leave the free tier, the cheapest durable next
 step documented in `DEPLOYMENT.md` is a small VPS (Ubuntu + PM2 + Uvicorn

@@ -1,78 +1,180 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ── Design tokens ───────────────────────────────────────────────────────
+   `cloth` is the lilac for big blocks, `primary` the grape for buttons, and
+   `accent` the odd one out: the worm, and one thing per view. */
 :root {
-  --font-inter: 'Inter', system-ui, sans-serif;
-  --font-display: 'Fraunces', Georgia, serif;
-
-  /* Semantic color tokens — light theme. Referenced by tailwind.config.ts
-     so existing bg-page / bg-surface / border-border / text-ink-* classes
-     automatically re-theme when the `dark` class is toggled on <html>. */
-  --color-page: 250 247 240;      /* #FAF7F0 — warm paper */
-  --color-surface: 255 253 248;   /* #FFFDF8 */
-  --color-muted: 243 238 228;     /* #F3EEE4 */
-  --color-border: 232 225 211;    /* #E8E1D3 */
-  --color-ink: 28 25 23;          /* #1C1917 — headings / primary text */
-  --color-ink-2: 87 83 78;        /* #57534E — body / secondary text */
-  --color-ink-3: 128 121 112;     /* #807970 — muted / tertiary text */
+  --page: 247 243 255;  --surface: 254 253 255;  --muted: 236 228 252;  --border: 215 203 240;
+  --ink: 36 22 66;  --ink-2: 84 68 118;  --ink-3: 106 90 140;
+  --primary: 88 56 164;  --primary-fg: 249 245 255;
+  --accent: 206 50 30;  --accent-fg: 255 246 243;
+  --cloth: 209 192 248;  --cloth-fg: 42 22 84;  --night: 46 28 88;  --night-fg: 240 232 255;
+  --good: 20 104 76;  --warn: 132 78 8;  --bad: 178 24 64;
+  --shadow: 62 36 130;
+  --r-ctl: 999px;  --r-box: 22px;  --r-sheet: 36px;
+  --d-weight: 400;  --d-track: -0.015em;  --d-lead: 1;  --d-scale: 0.96;
 }
-
 .dark {
-  --color-page: 14 18 16;         /* #0E1210 */
-  --color-surface: 22 28 25;      /* #161C19 */
-  --color-muted: 30 38 34;        /* #1E2622 */
-  --color-border: 46 56 51;       /* #2E3833 */
-  --color-ink: 240 237 229;       /* #F0EDE5 */
-  --color-ink-2: 176 182 174;     /* #B0B6AE */
-  --color-ink-3: 120 128 122;     /* #78807A */
+  --page: 19 14 33;  --surface: 29 22 48;  --muted: 42 33 68;  --border: 66 54 102;
+  --ink: 242 236 255;  --ink-2: 198 186 228;  --ink-3: 158 145 194;
+  --primary: 203 184 255;  --primary-fg: 38 18 80;
+  --accent: 255 130 100;  --accent-fg: 56 10 0;
+  --cloth: 82 58 148;  --cloth-fg: 247 242 255;  --night: 42 32 72;  --night-fg: 242 236 255;
+  --good: 138 214 176;  --warn: 244 196 118;  --bad: 255 146 160;
+  --shadow: 0 0 0;
 }
 
-* { box-sizing: border-box; }
-body { background: rgb(var(--color-page)); color: rgb(var(--color-ink)); -webkit-font-smoothing: antialiased; transition: background-color 0.15s ease, color 0.15s ease; }
-html { scroll-behavior: smooth; }
-::-webkit-scrollbar       { width: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgb(var(--color-border)); border-radius: 9999px; }
+.dark { color-scheme: dark; }
+.light { color-scheme: light; }
 
-a:focus-visible, button:focus-visible {
-  outline: 2px solid #1E8467;
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-.skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  z-index: 100;
-  background: #1E8467;
-  color: white;
-  padding: 0.6rem 1rem;
-  border-radius: 0 0 0.5rem 0;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.skip-link:focus {
-  left: 0;
+/* ── Base ─────────────────────────────────────────────────────────────── */
+@layer base {
+  html { scroll-behavior: smooth; scrollbar-color: rgb(var(--border)) transparent; scrollbar-width: thin; }
+  body {
+    background: rgb(var(--page));
+    color: rgb(var(--ink));
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+  ::selection { background: rgb(var(--accent)); color: rgb(var(--accent-fg)); }
+  :focus-visible { outline: 2px solid rgb(var(--primary)); outline-offset: 3px; }
+  input, select, textarea { caret-color: rgb(var(--primary)); }
+  ::placeholder { color: rgb(var(--ink-3)); opacity: 1; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
 }
 
-/* Simple shimmer for skeleton loading states */
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+@layer components {
+  /* Display type. Sizes multiply by --d-scale because each face has a different x-height. */
+  .d1, .d2, .d3, .d4 {
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: var(--d-weight);
+    letter-spacing: var(--d-track);
+    line-height: var(--d-lead);
+  }
+  .d1 { font-size: calc(clamp(3.1rem, 8vw, 7.25rem) * var(--d-scale)); }
+  .d2 { font-size: calc(clamp(2.25rem, 4.8vw, 4rem) * var(--d-scale)); }
+  .d3 { font-size: calc(clamp(1.85rem, 3vw, 2.5rem) * var(--d-scale)); line-height: 1.05; }
+  .d4 { font-size: calc(1.3rem * var(--d-scale)); line-height: 1.2; letter-spacing: -0.015em; }
+
+  .nums { font-variant-numeric: tabular-nums; }
+
+  .wrap { @apply mx-auto max-w-[1280px] px-4 py-8 sm:px-8 lg:py-12; }
+
+  .field {
+    @apply w-full rounded-[min(var(--r-ctl),14px)] border border-border bg-page px-4 py-3 text-[15px] text-ink transition-colors;
+    @apply hover:border-ink-3 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25;
+  }
+
+  .link { @apply font-medium text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:decoration-primary; }
+
+  .skip-link { @apply absolute -left-[9999px] top-0 z-[120] rounded-br-box bg-primary px-4 py-3 text-sm font-semibold text-primary-fg focus:left-0; }
 }
+
+/* ── Highlighter sweep: the pastel drawn behind a phrase ──────────────── */
+.marker {
+  background: linear-gradient(rgb(var(--cloth)), rgb(var(--cloth))) 0 60% / 0% 88% no-repeat;
+  color: rgb(var(--cloth-fg));
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  border-radius: 0.15em;
+  padding: 0 0.14em;
+  margin: 0 -0.06em;
+  transition: background-size 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.marker:not([data-on="true"]) { color: inherit; }
+.marker[data-on="true"] { background-size: 100% 88%; }
+
+/* ── Skeleton ─────────────────────────────────────────────────────────── */
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .skeleton {
-  background: linear-gradient(90deg, rgb(var(--color-muted)) 25%, rgb(var(--color-border)) 37%, rgb(var(--color-muted)) 63%);
+  background: linear-gradient(90deg, rgb(var(--muted)) 25%, rgb(var(--border) / 0.6) 37%, rgb(var(--muted)) 63%);
   background-size: 400% 100%;
-  animation: shimmer 1.6s ease-in-out infinite;
-  border-radius: 0.5rem;
+  animation: shimmer 2s linear infinite;
+  border-radius: var(--r-box);
 }
 
+/* ── Reading progress, driven by page scroll. Browsers without scroll timelines show a plain rule. */
+.read-progress { transform: scaleX(0); }
+@supports (animation-timeline: scroll()) {
+  @keyframes read { to { transform: scaleX(1); } }
+  .read-progress { animation: read linear both; animation-timeline: scroll(root); }
+}
+
+/* ── Worm loader ──────────────────────────────────────────────────────── */
+@keyframes worm-spin { to { transform: rotate(360deg); } }
+@keyframes worm-stretch { 0%, 100% { stroke-dasharray: 22 100; } 50% { stroke-dasharray: 58 100; } }
+.worm-loader { animation: worm-spin 1.5s linear infinite; transform-origin: center; }
+.worm-loader path { animation: worm-stretch 1.5s ease-in-out infinite; }
+
+/* ── Splash: the worm draws itself, then a hole opens onto the page ───── */
+@property --hole { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes splash-hole { to { --hole: 120vmax; } }
+@keyframes splash-gone { to { visibility: hidden; } }
+@keyframes splash-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes splash-eye { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes splash-word { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -5% 0 0); } }
+.splash {
+  position: fixed; inset: 0; z-index: 110; pointer-events: none;
+  display: grid; place-items: center;
+  background: rgb(var(--cloth)); color: rgb(var(--cloth-fg));
+  -webkit-mask: radial-gradient(circle at center, transparent var(--hole), #000 calc(var(--hole) + 1px));
+          mask: radial-gradient(circle at center, transparent var(--hole), #000 calc(var(--hole) + 1px));
+  animation: splash-hole 0.8s cubic-bezier(0.7, 0, 0.3, 1) 1.25s forwards, splash-gone 0s linear 2.05s forwards;
+}
+.splash path { stroke-dasharray: 1; animation: splash-draw 0.8s cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+.splash circle { transform-box: fill-box; transform-origin: center; animation: splash-eye 0.25s cubic-bezier(0.22, 1, 0.36, 1) 0.7s backwards; }
+.splash span { animation: splash-word 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.45s backwards; }
+[data-splash="off"] .splash { display: none; }
+
+/* ── Light/dark switch opens like a wormhole from the button ──────────── */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: mode-hole 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
+@keyframes mode-hole {
+  from { clip-path: circle(0 at var(--vx, 50%) var(--vy, 50%)); }
+  to { clip-path: circle(150vmax at var(--vx, 50%) var(--vy, 50%)); }
+}
+
+/* ── Marquee ──────────────────────────────────────────────────────────── */
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { animation: marquee 40s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+
+/* ── Topic tree (left-to-right branches) ─────────────────────────────────
+   .tt-row      = a node followed by its children list
+   .tt-children = vertical list of child branches; ::before is the stub
+                  from the parent node to the spine
+   li::before   = horizontal line from the spine to the child node
+   li::after    = the vertical spine segment joining siblings
+   --branch     = colour set per unit; inherited by everything under it */
+.tt-tree { --gap: 28px; --branch: rgb(var(--border)); --line: 2px; }
+.tt-row { display: flex; align-items: center; }
+.tt-children { position: relative; display: flex; flex-direction: column; margin: 0; padding: 0 0 0 var(--gap); list-style: none; }
+.tt-children::before { content: ""; position: absolute; left: 0; top: 50%; width: var(--gap); border-top: var(--line) solid var(--branch); }
+.tt-children > li { position: relative; padding: 5px 0 5px var(--gap); }
+.tt-children > li::before { content: ""; position: absolute; left: 0; top: 50%; width: var(--gap); border-top: var(--line) solid var(--branch); }
+.tt-children > li::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: var(--line) solid var(--branch); }
+.tt-children > li:first-child::after { top: 50%; }
+.tt-children > li:last-child::after { bottom: 50%; }
+.tt-children > li:only-child::after { display: none; }
+.tt-node { display: flex; flex-direction: column; align-items: flex-start; border-radius: min(var(--r-box), 14px); text-align: left; transition: background-color 0.2s, border-color 0.2s; }
+.tt-root { padding: 1.1rem 1.35rem; max-width: 240px; background: rgb(var(--cloth)); color: rgb(var(--cloth-fg)); }
+.tt-unit { gap: 2px; padding: 0.65rem 0.95rem; max-width: 260px; background: rgb(var(--surface)); border: 2px solid var(--branch); }
+.tt-unit:hover { background: rgb(var(--muted)); }
+.tt-topic { flex-direction: row; align-items: center; gap: 4px; padding: 0.4rem 0.4rem 0.4rem 0.8rem; max-width: 300px; background: rgb(var(--surface)); border: 1px solid rgb(var(--border)); }
+.tt-topic:hover { border-color: var(--branch); }
+.tt-leaf { padding: 0.3rem 0.75rem; max-width: 280px; font-size: 13px; line-height: 1.35; color: rgb(var(--ink-2)); border: 1px dashed rgb(var(--border)); }
+.tt-leaf:hover { color: rgb(var(--ink)); border-color: var(--branch); }
+
+/* Keep these last so they win. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .splash { display: none; }
+  .marquee { animation: none !important; }
+  ::view-transition-new(root) { animation: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -80,28 +182,3 @@ a:focus-visible, button:focus-visible {
     scroll-behavior: auto !important;
   }
 }
-
-/* ── Topic Tree (left-to-right branches) ───────────────────────────────
-   .tt-row      = a node followed by its children list
-   .tt-children = vertical list of child branches; ::before is the stub
-                  from the parent node to the spine
-   li::before   = horizontal line from the spine to the child node
-   li::after    = the vertical spine segment joining siblings
-   --branch     = colour set per unit; inherited by everything under it */
-.tt-tree { --gap: 26px; --branch: rgb(var(--color-border)); --line: 2px; }
-.tt-row { display: flex; align-items: center; }
-.tt-children { position: relative; display: flex; flex-direction: column; margin: 0; padding: 0 0 0 var(--gap); list-style: none; }
-.tt-children::before { content: ""; position: absolute; left: 0; top: 50%; width: var(--gap); border-top: var(--line) solid var(--branch); }
-.tt-children > li { position: relative; padding: 4px 0 4px var(--gap); }
-.tt-children > li::before { content: ""; position: absolute; left: 0; top: 50%; width: var(--gap); border-top: var(--line) solid var(--branch); }
-.tt-children > li::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: var(--line) solid var(--branch); }
-.tt-children > li:first-child::after { top: 50%; }
-.tt-children > li:last-child::after { bottom: 50%; }
-.tt-children > li:only-child::after { display: none; }
-.tt-node { display: flex; flex-direction: column; align-items: flex-start; border-radius: 0.625rem; text-align: left; }
-.tt-root { padding: 0.75rem 1rem; max-width: 220px; background: #1E8467; color: #fff; box-shadow: 0 4px 14px -6px rgb(30 132 103 / 0.6); }
-.tt-unit { gap: 2px; padding: 0.5rem 0.75rem; max-width: 240px; background: rgb(var(--color-surface)); border: 1.5px solid var(--branch); border-left-width: 4px; transition: background-color 0.15s ease; }
-.tt-unit:hover { background: rgb(var(--color-muted)); }
-.tt-topic { flex-direction: row; align-items: center; gap: 4px; padding: 0.35rem 0.35rem 0.35rem 0.6rem; max-width: 280px; background: rgb(var(--color-page)); border: 1px solid rgb(var(--color-border)); }
-.tt-topic:hover { border-color: var(--branch); }
-.tt-leaf { padding: 0.25rem 0.6rem; max-width: 260px; font-size: 12px; line-height: 1.35; color: rgb(var(--color-ink-2)); background: transparent; border: 1px dashed rgb(var(--color-border)); }

@@ -1,108 +1,84 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen as LogoIcon, LayoutDashboard, Calendar, Upload, TrendingUp, BookOpen, GitBranch, Menu, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { CalendarDays, FileUp, GitBranch, House, LibraryBig, TrendingUp } from "lucide-react";
+import { Logo, LogoTile } from "@/components/Logo";
 import { ProfileAvatar } from "@/components/ProfileBadge";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const NAV_LINKS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/tree", label: "Topic Tree", icon: GitBranch },
-  { href: "/plan", label: "Study Plan", icon: Calendar },
+  { href: "/dashboard", label: "Home", icon: House },
+  { href: "/tree", label: "Tree", icon: GitBranch },
+  { href: "/plan", label: "Plan", icon: CalendarDays },
   { href: "/progress", label: "Progress", icon: TrendingUp },
-  { href: "/upload", label: "Upload Syllabus", icon: Upload },
-  { href: "/reference", label: "Reference Material", icon: BookOpen },
+  { href: "/upload", label: "Upload", icon: FileUp },
+  { href: "/reference", label: "Sources", icon: LibraryBig },
 ];
 
+/** A rail down the left on desktop, a top bar plus bottom tabs on smaller screens. */
 export function AppNavbar() {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  // Close the mobile menu whenever the route changes.
-  useEffect(() => setMobileOpen(false), [pathname]);
+  const isActive = (href: string) => pathname === href || !!pathname?.startsWith(`${href}/`);
 
   return (
-    <nav className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-screen-xl items-center gap-4 px-4 py-3 sm:px-5 xl:gap-6">
-        {/* Logo (left third; flex-1 on both sides keeps the nav links centred) */}
-        <div className="flex flex-1 items-center">
-          <Link href="/" className="flex items-center gap-2 shrink-0">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-500">
-              <LogoIcon size={14} className="text-white" />
-            </div>
-            <span className="font-display text-[15px] font-bold tracking-tight text-ink">BookWorm</span>
-          </Link>
-        </div>
-
-        {/* Desktop nav */}
-        <div className="hidden shrink-0 items-center justify-center gap-1 lg:flex" aria-label="Primary">
-          {NAV_LINKS.map(({ href, label, icon: Icon }) => {
-            const isActive = pathname === href || pathname?.startsWith(`${href}/`);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={isActive ? "page" : undefined}
-                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] xl:px-3 font-medium transition-colors ${
-                  isActive
-                    ? "bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400"
-                    : "text-ink-2 hover:bg-brand-50 dark:hover:bg-brand-500/10 hover:text-brand-600"
-                }`}
-              >
-                <Icon size={13} />
-                {label}
-              </Link>
-            );
-          })}
-        </div>
-
-        {/* Right side: theme, mobile trigger, then the profile photo at the far end */}
-        <div className="flex flex-1 items-center justify-end gap-1.5 sm:gap-2">
-          <ThemeToggle className="hidden sm:flex" />
-          <button
-            type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileOpen}
-            aria-controls="app-mobile-menu"
-            className="flex h-8 w-8 items-center justify-center rounded-md text-ink-2 hover:bg-brand-50 dark:hover:bg-brand-500/10 hover:text-brand-600 lg:hidden"
-          >
-            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
+    <>
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[92px] flex-col items-center border-r border-border bg-surface py-5 lg:flex">
+        <Link href="/" aria-label="BookWorm home" className="rounded-box">
+          <LogoTile className="h-11 w-11" />
+        </Link>
+        <nav aria-label="Primary" className="mt-8 flex flex-1 flex-col gap-1.5">
+          {NAV_LINKS.map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={isActive(href) ? "page" : undefined}
+              className={`relative flex h-[62px] w-[72px] flex-col items-center justify-center gap-1.5 rounded-[min(var(--r-box),18px)] text-[12px] font-medium transition-colors ${
+                isActive(href) ? "text-primary-fg" : "text-ink-2 hover:bg-muted hover:text-ink"
+              }`}
+            >
+              {isActive(href) && (
+                <motion.span
+                  layoutId="rail-active"
+                  className="absolute inset-0 rounded-[inherit] bg-primary"
+                  transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                />
+              )}
+              <Icon size={20} className="relative" />
+              <span className="relative">{label}</span>
+            </Link>
+          ))}
+        </nav>
+        <div className="flex flex-col items-center gap-3">
+          <ThemeToggle />
           <ProfileAvatar />
         </div>
-      </div>
+      </aside>
 
-      {/* Mobile menu */}
-      {mobileOpen && (
-        <div id="app-mobile-menu" className="border-t border-border bg-surface px-4 py-3 lg:hidden">
-          <div className="flex flex-col gap-0.5" aria-label="Primary">
-            {NAV_LINKS.map(({ href, label, icon: Icon }) => {
-              const isActive = pathname === href || pathname?.startsWith(`${href}/`);
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`flex items-center gap-2.5 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400"
-                      : "text-ink-2 hover:bg-brand-50 dark:hover:bg-brand-500/10 hover:text-brand-600"
-                  }`}
-                >
-                  <Icon size={15} />
-                  {label}
-                </Link>
-              );
-            })}
-          </div>
-          <div className="mt-2 flex items-center justify-end border-t border-border pt-2 sm:hidden">
-            <ThemeToggle />
-          </div>
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-border bg-surface px-4 lg:hidden">
+        <Logo />
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <ProfileAvatar />
         </div>
-      )}
-    </nav>
+      </header>
+
+      <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-border bg-surface px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
+        {NAV_LINKS.map(({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={isActive(href) ? "page" : undefined}
+            className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium ${isActive(href) ? "text-ink" : "text-ink-3"}`}
+          >
+            <span className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${isActive(href) ? "bg-primary text-primary-fg" : ""}`}>
+              <Icon size={18} />
+            </span>
+            {label}
+          </Link>
+        ))}
+      </nav>
+    </>
   );
 }

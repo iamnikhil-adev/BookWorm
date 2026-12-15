@@ -72,7 +72,7 @@ workflow.
 ## Frontend internals
 
 `Frontend/src/components/` is intentionally flat — there's no `dashboard/`,
-`landing/`, `layout/`, `shared/`, `topic/` subdivision. With ~14 components
+`landing/`, `layout/`, `shared/`, `topic/` subdivision. With ~30 components
 total, per-feature folders added navigation overhead without a real payoff.
 Only `components/ui/` (shadcn primitives) stays separate, since that's a
 different category of file (generated, rarely touched) rather than a
@@ -82,13 +82,14 @@ different feature area.
 Frontend/src/
   app/                    ← Next.js App Router (routes + API route handlers)
   components/
-    ui/                   ← shadcn primitives (button, card, badge)
+    ui/                   ← shadcn primitives (button, badge)
     Navbar.tsx             ← public landing navbar (app/page.tsx)
     AppNavbar.tsx           ← authenticated app navbar ((dashboard) layout)
-    Footer.tsx, Hero.tsx, Features.tsx, CTA.tsx, Mockup.tsx  ← landing page
+    Footer.tsx, Hero.tsx, CTA.tsx, Landing*.tsx  ← landing page
     SyllabusTree.tsx        ← left-nav syllabus tree (dashboard + study page)
     NotesView.tsx, MCQQuiz.tsx  ← topic tabs
     LoadingSteps.tsx, StateComponents.tsx  ← shared idle/loading/error/empty UI
+    BookLoaders.tsx          ← the four upload animations used by LoadingSteps
   lib/                    ← api.ts (API client), db.ts, agentic.ts, utils.ts
   types/                  ← shared TypeScript contracts
 ```

@@ -4,7 +4,7 @@ import { ThemeProvider as NextThemesProvider } from "next-themes";
 import type { ComponentProps } from "react";
 
 /**
- * Wraps next-themes so `dark:` Tailwind classes and our CSS-variable color
+ * Wraps next-themes so our CSS-variable color
  * tokens (see globals.css) respond to the user's preference. Uses the
  * `class` attribute strategy — next-themes toggles `class="dark"` on <html>.
  * `disableTransitionOnChange` avoids a flash of transitioning colors when

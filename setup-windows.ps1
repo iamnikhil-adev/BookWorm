@@ -10,7 +10,9 @@ function Have($cmd) { [bool](Get-Command $cmd -ErrorAction SilentlyContinue) }
 
 Step "Checking prerequisites"
 $py = $null
-if (Have "py") { $py = "py" } elseif (Have "python") { $py = "python" }
+# Newer Pythons (3.14+) lack wheels for some packages, so pick 3.13 or 3.12 when the launcher has them.
+if (Have "py") { foreach ($v in "3.13", "3.12") { $p = & py "-$v" -c "import sys; print(sys.executable)" 2>$null; if ($LASTEXITCODE -eq 0 -and $p) { $py = $p.Trim(); break } } }
+if (-not $py) { if (Have "py") { $py = "py" } elseif (Have "python") { $py = "python" } }
 if (-not $py) { Write-Host "Python not found. Install Python 3.12 from https://www.python.org/downloads/ (tick 'Add python.exe to PATH')." -ForegroundColor Red; exit 1 }
 & $py --version
 if (-not (Have "node")) { Write-Host "Node.js not found. Install the LTS version from https://nodejs.org/" -ForegroundColor Red; exit 1 }

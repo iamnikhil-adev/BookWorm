@@ -191,6 +191,24 @@ Install the frontend dependencies and configure the database, authentication and
 
 Never commit API keys, database credentials, JWT secrets or other environment secrets.
 
+### Running on Windows
+
+You need Node.js 20 or newer, and Python 3.13 or 3.12. Newer Python versions (3.14, 3.15) can't install some of the packages yet. The free cloud database and sign-in service the live site uses work locally too, so you don't need to install MySQL.
+
+1. First time only: in PowerShell, from the project folder, run `powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1`. It creates the Python environment, installs both apps and writes starter env files.
+2. Fill in `AgenticService\.env` (at least `GROQ_API_KEY`, `GEMINI_API_KEY` and `INTERNAL_SERVICE_JWT_SECRET`) and `Frontend\.env.local` (Clerk keys, `DATABASE_URL`, `AGENTIC_SERVICE_URL=http://localhost:8000` and the same `INTERNAL_SERVICE_JWT_SECRET`).
+3. Start the backend in one PowerShell window:
+   ```powershell
+   cd AgenticService
+   .\.venv\Scripts\python.exe -m uvicorn main:app --port 8000
+   ```
+4. Start the frontend in a second window:
+   ```powershell
+   cd Frontend
+   npm run dev
+   ```
+5. Open http://localhost:3000. To check the backend, open http://localhost:8000/health. It should report `"status":"ok"`.
+
 ## Deployment
 
 The application architecture supports a separated frontend and backend deployment:

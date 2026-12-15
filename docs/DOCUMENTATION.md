@@ -81,7 +81,7 @@ AgenticService/
                         repair pass before giving up)
     services/
       llm_service.py    Wraps whichever provider LLM_PROVIDER selects
-                         (Groq / Gemini / Alt) behind one call_llm()
+                         (Groq / Gemini) behind one call_llm()
       pdf_service.py     Two-tier text extraction: pdfplumber → PyMuPDF.
                           No OCR tier — dropped along with Docker (see
                           "Free-tier constraints" below). A PDF with no
@@ -214,9 +214,8 @@ belongs to someone else).
 
 | Key | Required | Notes |
 |---|---|---|
-| `LLM_PROVIDER` | Yes | `groq` \| `gemini` \| `alt` |
+| `LLM_PROVIDER` | Yes | `groq` \| `gemini` |
 | `GROQ_API_KEY` / `GROQ_MODEL_NAME` | If `LLM_PROVIDER=groq` | Default model `llama-3.3-70b-versatile` |
-| `ALT_API_KEY` / `ALT_MODEL_NAME` | If `LLM_PROVIDER=alt` | |
 | `GEMINI_API_KEY` / `GEMINI_MODEL_NAME` | **Always required** | Embeddings run through the Gemini API regardless of `LLM_PROVIDER` — see §6 |
 | `QDRANT_URL`, `QDRANT_API_KEY` | Production only | Blank locally → falls back to an embedded on-disk Qdrant instance |
 | `QDRANT_LOCAL_PATH` | No (default `vector_db`) | Local fallback path |

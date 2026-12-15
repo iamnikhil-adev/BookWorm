@@ -99,7 +99,6 @@ The backend supports configurable text-generation providers through `LLM_PROVIDE
 | --- | --- |
 | Groq | Configurable model; default model: `llama-3.3-70b-versatile` |
 | Google Gemini | Configurable Gemini text-generation model |
-| Alt | Configurable model |
 
 Embeddings are handled separately from text generation. The reference-material retrieval pipeline uses Google's `gemini-embedding-001` embedding model.
 
@@ -141,7 +140,7 @@ flowchart TD
 | Validation and data access | Zod, `mysql2` |
 | Backend API | Python, FastAPI, Uvicorn, Pydantic |
 | AI orchestration | LangChain, LangGraph |
-| Text generation | Groq, Google Gemini, Alt |
+| Text generation | Groq, Google Gemini |
 | Embeddings | Google Gemini Embedding API |
 | Vector search | Qdrant |
 | PDF processing | pdfplumber, PyMuPDF |

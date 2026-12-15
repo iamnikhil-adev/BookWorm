@@ -18,8 +18,8 @@ export default function PrivacyPage() {
           third parties for advertising.
         </p>
         <p>
-          Content you upload may be processed by third-party LLM providers (Groq,
-          Gemini, or Alt depending on configuration) strictly to generate your
+          Content you upload may be processed by third-party LLM providers (Groq
+          or Gemini, depending on configuration) strictly to generate your
           study materials.
         </p>
         <p>

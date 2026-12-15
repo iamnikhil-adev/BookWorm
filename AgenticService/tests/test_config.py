@@ -24,7 +24,7 @@ def config_module(monkeypatch):
 
 
 def _clear_provider_env(monkeypatch):
-    for var in ("GROQ_API_KEY", "GEMINI_API_KEY", "ALT_API_KEY", "LLM_PROVIDER", "ENV", "INTERNAL_SERVICE_JWT_SECRET", "QDRANT_URL"):
+    for var in ("GROQ_API_KEY", "GEMINI_API_KEY", "LLM_PROVIDER", "ENV", "INTERNAL_SERVICE_JWT_SECRET", "QDRANT_URL"):
         monkeypatch.delenv(var, raising=False)
 
 
@@ -40,7 +40,7 @@ def test_valid_groq_config_constructs_successfully(monkeypatch, config_module):
 
 def test_unknown_provider_fails_fast(monkeypatch, config_module):
     _clear_provider_env(monkeypatch)
-    monkeypatch.setenv("LLM_PROVIDER", "openai")  # not one of groq/gemini/alt
+    monkeypatch.setenv("LLM_PROVIDER", "openai")  # not one of groq/gemini
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
 
     with pytest.raises(SystemExit):

@@ -23,7 +23,6 @@ langgraph>=0.2.0
 # .env change, no reinstall needed.
 langchain-groq>=0.2.0
 langchain-google-genai>=2.0.0
-langchain-alt>=0.3.0
 
 # RAG (vector store for Tutor Chat, replaces the old Assets folder)
 # Qdrant instead of Chroma: on a free-tier host with ephemeral disk (e.g.

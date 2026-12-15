@@ -3,7 +3,7 @@ llm_service.py — LangChain wrapper around the configured LLM provider.
 
 Every agent/workflow in App/ talks to the model through this single
 `get_llm()` / `call_llm()` choke point, via LangChain's standard chat model
-interface. Which provider actually gets called (Groq, Gemini, or Alt)
+interface. Which provider actually gets called (Groq or Gemini)
 is controlled entirely by `LLM_PROVIDER` in .env — no agent code needs to
 change when you switch. No caching, no DB — pure model interaction.
 """
@@ -63,22 +63,8 @@ def _build_llm(max_tokens: int, temperature: float) -> BaseChatModel:
             timeout=_LLM_TIMEOUT_SECONDS,
         )
 
-    if provider == "alt":
-        from langchain_alt import ChatAlt
-
-        if not settings.alt_api_key:
-            raise ValueError("ALT_API_KEY is not set (LLM_PROVIDER=alt).")
-        return ChatAlt(
-            model=settings.alt_model_name,
-            alt_api_key=settings.alt_api_key,
-            max_tokens=max_tokens,
-            temperature=temperature,
-            max_retries=_LLM_MAX_RETRIES,
-            default_request_timeout=_LLM_TIMEOUT_SECONDS,
-        )
-
     raise ValueError(
-        f"Unknown LLM_PROVIDER '{settings.llm_provider}'. Use 'groq', 'gemini', or 'alt'."
+        f"Unknown LLM_PROVIDER '{settings.llm_provider}'. Use 'groq' or 'gemini'."
     )
 
 
@@ -94,8 +80,8 @@ def _content_to_text(content) -> str:
     """
     Normalize a LangChain message .content value to plain text.
 
-    Most providers (Groq, Alt in the common case) return a plain
-    string. Gemini (and some Alt tool-call responses) can return a
+    Most providers (Groq in the common case) return a plain
+    string. Gemini can return a
     list of content blocks instead, e.g.:
         [{"type": "text", "text": "..."}]
     This flattens either shape into a single string so every downstream

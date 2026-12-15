@@ -4,7 +4,7 @@
 # Runtime requirements.txt stays exactly as-is for deploys.
 #
 # Note: this stays enough to run the full test suite WITHOUT installing the
-# full requirements.txt (langchain-groq/gemini/alt, sentence-transformers,
+# full requirements.txt (langchain-groq/gemini, sentence-transformers,
 # torch, qdrant-client, ...):
 #   - tests/conftest.py stubs out App.workflows.* in sys.modules before
 #     main.py is imported, so main.py's own imports never pull in the real

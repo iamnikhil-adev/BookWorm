@@ -43,10 +43,6 @@ services:
         sync: false
       - key: GEMINI_MODEL_NAME
         value: gemini-2.0-flash
-      - key: ALT_API_KEY
-        sync: false
-      - key: ALT_MODEL_NAME
-        value: model-name
 
       # -- CORS: set to your Vercel URL(s) after the Frontend is deployed --
       - key: ALLOWED_ORIGINS

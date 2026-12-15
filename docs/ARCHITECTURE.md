@@ -125,7 +125,7 @@ and *which* database it talks to changed.
 | Layer | Language | Why |
 |---|---|---|
 | Frontend + API | Next.js / TypeScript | One deploy target (Vercel), Route Handlers replace a whole Node service |
-| AgenticService | Python / FastAPI | Best-in-class AI libraries (Alt SDK, pdfplumber, Pydantic); kept separate because long-running LLM calls don't suit serverless functions |
+| AgenticService | Python / FastAPI | Best-in-class AI libraries (LangChain, pdfplumber, Pydantic); kept separate because long-running LLM calls don't suit serverless functions |
 | Database | MySQL | Mature, well-supported by every host (PlanetScale, Railway, Aiven), survives redeploys unlike file-based SQLite |
 
 The **frontend (browser) never calls the AgenticService directly** — only
@@ -180,7 +180,7 @@ There is no separate gateway step anymore — Next.js *is* the gateway.
 ### AgenticService (.env)
 | Key | Description |
 |---|---|
-| `ALT_API_KEY` | Your Alt API key |
+| `GROQ_API_KEY` | Your Groq API key |
 | `PORT` | Default 8000 (Railway/Render set this automatically in prod) |
 | `MODEL_NAME` | Model id for the selected provider |
 | `ALLOWED_ORIGINS` | Comma-separated list of origins allowed to call this service (your Next.js URL) |

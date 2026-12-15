@@ -90,7 +90,6 @@ def health():
         "model": {
             "groq": settings.groq_model_name,
             "gemini": settings.gemini_model_name,
-            "alt": settings.alt_model_name,
         }.get(settings.llm_provider, "unknown"),
     }
 

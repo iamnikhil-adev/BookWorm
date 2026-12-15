@@ -13,15 +13,14 @@ class Settings(BaseSettings):
     env: str = "development"  # "development" | "production" — relaxes/tightens fail-fast checks below
 
     # ── LLM provider ──────────────────────────────────────────────────────
-    # "groq" | "gemini" | "alt" — pick which model powers every agent.
+    # "groq" | "gemini" — pick which model powers every agent.
     # Groq and Gemini both have generous free tiers, so they're the default
-    # for dev. Alt is kept as an option if you want to switch back.
+    # for dev.
     llm_provider: str = "groq"
 
     # Only the key(s) for your chosen provider need to be set in .env.
     groq_api_key: str = ""
     gemini_api_key: str = ""
-    alt_api_key: str = ""
 
     # Model names per provider (override in .env if you want a different one)
     groq_model_name: str = "llama-3.3-70b-versatile"
@@ -37,7 +36,6 @@ class Settings(BaseSettings):
     # embeddings — see embedding_model below — which isn't affected by
     # any of this).
     gemini_model_name: str = "gemini-3.6-flash"
-    alt_model_name: str = "model-name"
 
     # RAG config (replaces the old "Assets" folder — persistent vector store)
     # Leave QDRANT_URL unset for local dev — rag_service.py falls back to an
@@ -52,7 +50,7 @@ class Settings(BaseSettings):
     # sentence-transformers memory footprint that OOMs on Render's free
     # 512MB tier — see rag_service.py's module docstring. This means
     # gemini_api_key below is required for RAG even when LLM_PROVIDER is
-    # "groq" or "alt".
+    # "groq".
     embedding_model: str = "gemini-embedding-001"
 
     # ── Security ─────────────────────────────────────────────────────────
@@ -77,7 +75,6 @@ class Settings(BaseSettings):
         provider_keys = {
             "groq": self.groq_api_key,
             "gemini": self.gemini_api_key,
-            "alt": self.alt_api_key,
         }
         if self.llm_provider not in provider_keys:
             _fail(f"LLM_PROVIDER must be one of {list(provider_keys)}, got '{self.llm_provider}'.")

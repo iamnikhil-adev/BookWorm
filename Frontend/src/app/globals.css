@@ -110,24 +110,24 @@
 .worm-loader { animation: worm-spin 1.5s linear infinite; transform-origin: center; }
 .worm-loader path { animation: worm-stretch 1.5s ease-in-out infinite; }
 
-/* ── Splash: the worm draws itself, then a hole opens onto the page ───── */
-@property --hole { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@keyframes splash-hole { to { --hole: 120vmax; } }
+/* ── Splash: the worm pops in, the name rises, then the layer fades out.
+   Only transform and opacity animate, so the browser runs it on the compositor
+   with no repainting of the full-screen layer. Timings: the splash is gone at
+   1.9s, and the hero waits for that (see Hero.tsx). */
+@keyframes splash-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes splash-rise { from { transform: translate3d(0, 40%, 0); opacity: 0; } to { transform: translate3d(0, 0, 0); opacity: 1; } }
+@keyframes splash-fade { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.03); } }
 @keyframes splash-gone { to { visibility: hidden; } }
-@keyframes splash-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes splash-eye { from { transform: scale(0); } to { transform: scale(1); } }
-@keyframes splash-word { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -5% 0 0); } }
 .splash {
   position: fixed; inset: 0; z-index: 110; pointer-events: none;
   display: grid; place-items: center;
   background: rgb(var(--cloth)); color: rgb(var(--cloth-fg));
-  -webkit-mask: radial-gradient(circle at center, transparent var(--hole), #000 calc(var(--hole) + 1px));
-          mask: radial-gradient(circle at center, transparent var(--hole), #000 calc(var(--hole) + 1px));
-  animation: splash-hole 0.8s cubic-bezier(0.7, 0, 0.3, 1) 1.25s forwards, splash-gone 0s linear 2.05s forwards;
+  will-change: opacity, transform;
+  animation: splash-fade 0.5s cubic-bezier(0.4, 0, 0.2, 1) 1.4s forwards, splash-gone 0s linear 1.9s forwards;
 }
-.splash path { stroke-dasharray: 1; animation: splash-draw 0.8s cubic-bezier(0.65, 0, 0.35, 1) backwards; }
-.splash circle { transform-box: fill-box; transform-origin: center; animation: splash-eye 0.25s cubic-bezier(0.22, 1, 0.36, 1) 0.7s backwards; }
-.splash span { animation: splash-word 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.45s backwards; }
+.splash > div { will-change: transform, opacity; }
+.splash svg { animation: splash-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.splash span { animation: splash-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.3s backwards; }
 [data-splash="off"] .splash { display: none; }
 
 /* ── Light/dark switch opens like a wormhole from the button ──────────── */

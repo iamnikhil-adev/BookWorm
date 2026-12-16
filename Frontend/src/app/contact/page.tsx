@@ -4,7 +4,7 @@ import { InfoPage } from "@/components/InfoPage";
 export const metadata = { title: "Contact · BookWorm" };
 
 const WAYS = [
-  { icon: Mail, label: "Email", value: "support@studyos.app", href: "mailto:support@studyos.app" },
+  { icon: Mail, label: "Email", value: "chandwani.n.m@gmail.com", href: "mailto:chandwani.n.m@gmail.com" },
   { icon: Github, label: "GitHub", value: "iamnikhil-adev/BookWorm", href: "https://github.com/iamnikhil-adev/BookWorm" },
 ];
 
@@ -29,7 +29,18 @@ export default function ContactPage() {
           </li>
         ))}
       </ul>
-      <p className="mt-8 text-[15px] text-ink-2">BookWorm is designed and built by Nikhil Chandwani.</p>
+      <p className="mt-8 text-[15px] text-ink-2">
+        BookWorm is designed and built by{" "}
+        <a
+          href="https://github.com/iamnikhil-adev"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-ink underline decoration-accent underline-offset-4"
+        >
+          Nikhil Chandwani
+        </a>
+        .
+      </p>
     </InfoPage>
   );
 }

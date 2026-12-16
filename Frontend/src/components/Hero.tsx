@@ -40,7 +40,7 @@ export function Hero() {
       return;
     }
     const firstVisit = document.documentElement.dataset.splash !== "off";
-    const run = animate(intro, 0.42, { duration: 2.6, delay: firstVisit ? 1.5 : 0.2, ease: [0.4, 0, 0.2, 1] });
+    const run = animate(intro, 0.42, { duration: 2.6, delay: firstVisit ? 1.9 : 0.2, ease: [0.4, 0, 0.2, 1] });
     return () => run.stop();
   }, [intro, reduce]);
 

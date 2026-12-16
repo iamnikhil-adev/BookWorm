@@ -30,6 +30,23 @@ export function Footer() {
             Nikhil Chandwani
           </a>
         </p>
+        <ul aria-label="Contact Nikhil" className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <li>
+            <a href="https://www.linkedin.com/in/nikhil-chandwani/" target="_blank" rel="noopener noreferrer" className="underline decoration-transparent underline-offset-4 transition-colors hover:decoration-accent">
+              LinkedIn
+            </a>
+          </li>
+          <li>
+            <a href="https://www.instagram.com/i.am.nikhil._/" target="_blank" rel="noopener noreferrer" className="underline decoration-transparent underline-offset-4 transition-colors hover:decoration-accent">
+              Instagram
+            </a>
+          </li>
+          <li>
+            <a href="mailto:chandwani.n.m@gmail.com" className="underline decoration-transparent underline-offset-4 transition-colors hover:decoration-accent">
+              chandwani.n.m@gmail.com
+            </a>
+          </li>
+        </ul>
         <p aria-hidden="true" className="mt-4 select-none whitespace-nowrap text-center font-display leading-none tracking-[-0.04em] text-cloth [font-size:calc(17.4vw*var(--d-scale))] [font-weight:var(--d-weight)]">
           BookWorm
         </p>

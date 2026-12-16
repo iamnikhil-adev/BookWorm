@@ -1,234 +1,317 @@
+<div align="center">
+
+<img src="docs/screenshots/splash.webp" alt="BookWorm splash: the worm draws itself, the name wipes in, then a hole opens onto the app" width="720" />
+
 # BookWorm
 
-<p align="center">
-  <strong>Turn your university syllabus into a structured, trackable study system.</strong>
-  <br />
-  Upload a syllabus, organise it into topics, prepare with AI-generated notes and MCQs, and plan revision around your exam date.
-</p>
+### Feed it your syllabus. Get notes, quizzes and a day-by-day plan up to your exam.
 
-<p align="center">
-  Built for semester-based university courses, with Indian engineering curricula such as SPPU, VTU and Mumbai University in mind.
-</p>
+[![Next.js](https://img.shields.io/badge/Next.js-15.5-000000?logo=nextdotjs&logoColor=white)](Frontend/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](Frontend/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](Frontend/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Python_3.12%2B-009688?logo=fastapi&logoColor=white)](AgenticService/)
+[![LangGraph](https://img.shields.io/badge/LangGraph-agents-1C3C3C?logo=langchain&logoColor=white)](AgenticService/App/workflows/)
+[![Tests](https://img.shields.io/badge/tests-107_passing-2EA44F)](#-quality-at-a-glance)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
----
+[What it does](#-what-it-does) · [Screenshots](#-a-look-inside) · [How it works](#-how-it-works) · [Numbers](#-by-the-numbers) · [Run it](#-run-it-locally) · [Deploy](#-deploy-for-free)
 
-## Screenshots
-
-<p align="center">
-  <img src="docs/screenshots/landing-page.webp" alt="BookWorm landing page" width="900" />
-  <br />
-  <em>Landing page — syllabus-first study platform</em>
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/dashboard.webp" alt="BookWorm student dashboard" width="900" />
-  <br />
-  <em>Dashboard — syllabus overview, study goals and progress at a glance</em>
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/topic-tree.webp" alt="BookWorm interactive topic tree" width="900" />
-  <br />
-  <em>Topic tree — a visual breakdown of subjects, units and topics</em>
-</p>
+</div>
 
 ---
 
-## Overview
+Six subjects. Thirty units. One PDF nobody ever explains. **BookWorm** reads the syllabus your university gave you and turns it into a study system: a topic tree, structured notes, practice MCQs, spaced revision and a plan that counts down to exam day.
 
-**BookWorm** is an AI-powered study platform that brings syllabus organisation, personalised learning material, practice and revision planning into one workflow.
+It's built for semester-based university courses, with Indian engineering curricula such as **SPPU, Mumbai University, VTU, GTU and Anna University** in mind. It runs entirely on free tiers.
 
-Rather than treating a subject as one large block of material, BookWorm breaks a syllabus into units and topics. Students can then prepare topic by topic, practise with generated questions, use their own reference material and track their progress as exams approach.
+## ✨ What it does
 
-### The study workflow
+| | Feature | What you get |
+|:-:|---|---|
+| 📄 | **Syllabus parsing** | Drop in a PDF and get subjects, units, topics and subtopics in seconds. |
+| 🌳 | **Topic tree** | Your whole syllabus as branches, one subject at a time. |
+| 📝 | **AI notes** | Sections, formulas, "remember" boxes and a summary for any topic. |
+| ❓ | **MCQ practice** | Easy, Medium, Hard or Mixed, with an explanation for every answer. |
+| 📚 | **Your own sources** | Add textbook chapters or lecture PDFs, and generation leans on them (RAG). |
+| 📅 | **Study plan** | Learn, revise, mock-test and rest days laid out up to your exam date. |
+| 📈 | **Progress and revision** | Mastery per topic, weak spots, overdue revisions, streaks, daily and weekly goals. |
+| 🌗 | **Light and dark** | A lilac theme with a dark twin, and a wormhole transition between them. |
 
-1. Upload a university syllabus in PDF format.
-2. Extract its units and topics into a structured subject outline.
-3. Generate topic-focused study notes and practice MCQs.
-4. Add textbook chapters, lecture notes and other reference PDFs for retrieval-grounded generation.
-5. Build a day-by-day study plan around the exam date.
-6. Track topic mastery, identify weaker areas and keep daily study goals visible.
+## 📸 A look inside
 
-## Features
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/landing-light.webp" alt="Landing page" /><p align="center"><b>Landing.</b> Feed it your syllabus.</p></td>
+    <td width="50%"><img src="docs/screenshots/dashboard-light.webp" alt="Dashboard with today's goal, revisions due and weak spots" /><p align="center"><b>Dashboard.</b> Today's goal, revisions due and weak spots.</p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/tree-light.webp" alt="Topic tree of a syllabus" /><p align="center"><b>Topic tree.</b> Subject → unit → topic → subtopic.</p></td>
+    <td><img src="docs/screenshots/notes-light.webp" alt="Generated notes on AVL trees" /><p align="center"><b>Notes.</b> Sections, formulas and key points.</p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/quiz-light.webp" alt="MCQ quiz with explanation" /><p align="center"><b>Quiz.</b> Instant feedback with the reasoning.</p></td>
+    <td><img src="docs/screenshots/plan-light.webp" alt="Day-by-day study plan" /><p align="center"><b>Study plan.</b> A countdown to exam day.</p></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/progress-light.webp" alt="Progress page with mastery per topic" /><p align="center"><b>Progress.</b> Mastery for every topic.</p></td>
+    <td><img src="docs/screenshots/reference-light.webp" alt="Reference material upload" /><p align="center"><b>Sources.</b> Your own PDFs, indexed for RAG.</p></td>
+  </tr>
+</table>
 
-### Syllabus organisation
-- Upload syllabus PDFs and extract their academic structure.
-- Organise subjects into units and individual topics.
-- Keep study material and progress connected to the relevant topic.
+<details>
+<summary><b>🌙 Dark mode</b> (click to expand)</summary>
+<br />
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/landing-dark.webp" alt="Landing page, dark" /></td>
+    <td width="50%"><img src="docs/screenshots/dashboard-dark.webp" alt="Dashboard, dark" /></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/tree-dark.webp" alt="Topic tree, dark" /></td>
+    <td><img src="docs/screenshots/notes-dark.webp" alt="Notes, dark" /></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/quiz-dark.webp" alt="Quiz, dark" /></td>
+    <td><img src="docs/screenshots/plan-dark.webp" alt="Study plan, dark" /></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/progress-dark.webp" alt="Progress, dark" /></td>
+    <td><img src="docs/screenshots/reference-dark.webp" alt="Sources, dark" /></td>
+  </tr>
+</table>
+</details>
 
-### AI-generated study material
-- Generate focused notes for individual syllabus topics.
-- Use syllabus context to keep generated material aligned with the course outline.
-- Create explanations and revision material on demand.
+<sub>Screenshots use a sample SPPU Semester 4 syllabus (DSA, DBMS and Computer Networks).</sub>
 
-### MCQ practice
-- Generate topic-specific multiple-choice questions.
-- Practise at **Easy**, **Medium**, **Hard** or **Mixed** difficulty.
-- Use question attempts and performance to guide revision.
+## 🧭 How it works
 
-### Reference-material RAG
-- Add textbook chapters, lecture PDFs and other subject resources.
-- Extract, chunk and index reference documents.
-- Retrieve relevant passages to provide additional context for notes and MCQ generation.
+### The student's journey
 
-### Exam-oriented study planning
-- Create a day-by-day preparation plan based on the syllabus and exam date.
-- Organise topic coverage, revision and mock-test sessions.
-- Keep preparation focused on the time available before the exam.
+```mermaid
+flowchart LR
+    A([📄 Upload syllabus PDF]) --> B[🌳 Topic tree]
+    B --> C[📝 Notes per topic]
+    B --> D[❓ MCQ quiz]
+    R([📚 Add reference PDFs]) -.->|grounds| C
+    R -.->|grounds| D
+    D --> E[📈 Mastery score]
+    E --> F[🔁 Spaced revision]
+    E --> G[🎯 Goals and streak]
+    B --> H[📅 Study plan to exam date]
+    F --> D
+```
 
-### Progress and study goals
-- Track practice performance at topic level.
-- Identify weaker topics that need more attention.
-- Set daily question-count and weekly topic-completion goals.
-- Use streaks and progress summaries to build consistent study habits.
+### System architecture
 
-## AI and retrieval architecture
-
-BookWorm combines language-model workflows with retrieval-augmented generation (RAG) to support syllabus analysis, learning-material generation and reference-based study.
-
-- **Syllabus analysis:** a language model interprets extracted syllabus text and structures it into subjects, units and topics.
-- **Notes and MCQs:** topic context is used to generate focused learning material and practice questions.
-- **Study planning:** the syllabus and exam date inform a structured preparation plan.
-- **Reference retrieval:** uploaded PDFs are processed into chunks, embedded and stored in a vector database. Relevant passages can be retrieved and supplied as context during generation.
-
-### Model providers
-
-The backend supports configurable text-generation providers through `LLM_PROVIDER`:
-
-| Provider | Configuration |
-| --- | --- |
-| Groq | Configurable model; default model: `llama-3.3-70b-versatile` |
-| Google Gemini | Configurable Gemini text-generation model |
-
-Embeddings are handled separately from text generation. The reference-material retrieval pipeline uses Google's `gemini-embedding-001` embedding model.
-
-> **Academic note:** AI-generated notes, questions and study plans are learning aids. Always verify important explanations and answers against official syllabi, lectures and prescribed textbooks. Retrieval grounding improves relevance to supplied sources but does not guarantee correctness.
-
-## System architecture
-
-The application is organised into two main services:
-
-- **Frontend — Next.js:** provides the user interface and application API layer. API routes handle authentication, validation, persistence and caching, and communicate with the Python service for AI processing.
-- **AgenticService — Python/FastAPI:** handles PDF extraction, syllabus analysis, notes and MCQ generation, study-plan generation and reference-material ingestion.
-
-The browser communicates through the Next.js API layer rather than calling the Python AgenticService directly.
+The browser only ever talks to Next.js. Route handlers check the Clerk session, serve from the MySQL cache when they can, and call the Python service with a short-lived signed JWT when they can't.
 
 ```mermaid
 flowchart TD
-    U[Student] --> UI[Next.js application]
-    UI --> API[Next.js API routes]
-    API --> AUTH[Authentication and validation]
-    AUTH --> DB[(MySQL)]
-    API -->|AI processing| SVC[Python FastAPI AgenticService]
-    SVC --> PDF[PDF extraction]
+    U((Student)) --> UI[Next.js 15 App Router<br/>React 19 · Tailwind]
+    UI --> API[Route handlers /api/*]
+    API --> CK{{Clerk auth}}
+    API --> RL{{Rate limit + Zod validation}}
+    API <--> DB[(MySQL / TiDB<br/>11 tables)]
+    API -->|HS256 JWT, 60s| SVC[FastAPI AgenticService]
+    SVC --> PDF[pdfplumber · PyMuPDF]
     SVC --> WF[LangGraph workflows]
-    WF --> LLM[Configured LLM provider]
-    WF --> RAG[Retrieval pipeline]
-    RAG --> EMB[Gemini embeddings]
-    RAG --> VDB[(Qdrant vector store)]
-    SVC --> API
-    API --> UI
+    WF --> LLM[Groq Llama 3.3 70B<br/>or Google Gemini]
+    WF --> RAG[Retriever]
+    RAG --> EMB[gemini-embedding-001<br/>768 dims]
+    RAG <--> VDB[(Qdrant)]
 ```
 
-## Technology stack
+### What happens when you open a topic
 
-| Layer | Technologies |
-| --- | --- |
-| Frontend | Next.js App Router, React, TypeScript |
-| UI | Tailwind CSS, shadcn/ui, Framer Motion |
-| Authentication | Clerk |
-| Validation and data access | Zod, `mysql2` |
-| Backend API | Python, FastAPI, Uvicorn, Pydantic |
-| AI orchestration | LangChain, LangGraph |
-| Text generation | Groq, Google Gemini |
-| Embeddings | Google Gemini Embedding API |
-| Vector search | Qdrant |
-| PDF processing | pdfplumber, PyMuPDF |
-| Database | MySQL |
-| Deployment | Vercel, Render |
+```mermaid
+sequenceDiagram
+    autonumber
+    actor S as Student
+    participant N as Next.js API
+    participant D as MySQL
+    participant A as AgenticService
+    participant Q as Qdrant
+    participant L as LLM
+    S->>N: Generate notes for "AVL Trees"
+    N->>N: Check Clerk session and syllabus ownership
+    N->>D: Cached notes for this topic?
+    alt Cache hit
+        D-->>N: Saved copy
+    else Cache miss
+        N->>A: POST /agent/generate-notes (signed JWT)
+        A->>Q: Find passages from your reference PDFs
+        Q-->>A: Top matches (if any)
+        A->>L: Prompt with syllabus + passages
+        L-->>A: Structured notes (JSON)
+        A->>A: Pydantic contract check
+        A-->>N: Notes
+        N->>D: Save for next time
+    end
+    N-->>S: Notes in about 20 to 30 s, instant after that
+```
 
-## Project structure
+### Every AI answer gets a second look
+
+MCQs, study plans and syllabus parsing run through a **generate → validate → repair once** loop, so a lazy or lopsided answer gets fixed before you see it. More in [`AgenticService/App/workflows`](AgenticService/App/workflows/).
+
+```mermaid
+flowchart LR
+    G[Generate] --> V{Quality check}
+    V -->|Looks good| OK([Return])
+    V -->|Issues found| R[Repair, one attempt] --> OK
+```
+
+## 📊 By the numbers
+
+| Metric | Count |
+|---|---:|
+| App pages | **14** |
+| API route handlers | **17** |
+| AI endpoints in AgenticService | **5** (+ `/health`) |
+| LangGraph workflows | **5** |
+| UI components | **31** |
+| Database tables, created automatically | **11** |
+| Frontend tests (Vitest) | **63** |
+| Backend tests (pytest) | **44** |
+| TypeScript lines | **~7,500** |
+| Python lines | **~3,200** |
+| Monthly hosting cost | **₹0** |
+
+### Limits that keep it free
+
+| Guard | Value |
+|---|---|
+| Largest PDF upload | 4 MB |
+| AI generation calls | 20 per minute |
+| PDF ingestion calls | 10 per minute |
+| LLM retries | 3 |
+| Reference PDF chunks | 1,000 characters, 150 overlap |
+| Service-to-service token lifetime | 60 seconds |
+
+## 🧰 Tech stack
+
+| Layer | Tools |
+|---|---|
+| Frontend | Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, Framer Motion |
+| Auth | Clerk |
+| Data | MySQL (TiDB Cloud on the free plan), `mysql2`, Zod |
+| AI service | Python, FastAPI, Uvicorn, Pydantic |
+| Orchestration | LangChain, LangGraph |
+| Models | Groq (`llama-3.3-70b-versatile`), Google Gemini |
+| Retrieval | Gemini embeddings, Qdrant |
+| PDFs | pdfplumber, PyMuPDF |
+| Testing | Vitest, Testing Library, pytest |
+| Hosting | Vercel (both services), Render as an alternative |
+
+## 🗂️ Project structure
 
 ```text
 BookWorm/
-├── Frontend/                 # Next.js application and API routes
+├── Frontend/                 Next.js app and its API routes      → see Frontend/README.md
 │   └── src/
-│       ├── app/              # Pages and API handlers
-│       ├── components/       # Reusable UI components
-│       └── lib/              # Database, service and auth helpers
-├── AgenticService/           # Python / FastAPI AI service
+│       ├── app/              Pages, loading states and /api/* handlers
+│       ├── components/       UI: topic tree, quiz, notes, splash, worm
+│       └── lib/              Database, auth, rate limits, service client
+├── AgenticService/           FastAPI AI service                   → see AgenticService/README.md
 │   └── App/
-│       ├── agents/           # Prompts, contracts and validation
-│       ├── workflows/        # LangGraph workflows
-│       └── services/         # LLM, PDF and RAG services
-├── docs/
-│   └── screenshots/          # README product screenshots
-└── render.yaml               # Backend deployment configuration
+│       ├── agents/           Prompts, contracts and validation
+│       ├── workflows/        LangGraph generate → validate → repair
+│       ├── services/         LLM, PDF and RAG
+│       └── prompts/          Prompt templates (Markdown)
+├── docs/                     Architecture, API, deployment and user guide
+│   └── screenshots/          The images in this README
+├── setup-windows.ps1         One-time Windows setup
+└── render.yaml               Optional Render config for the AI service
 ```
 
-## Local setup
+## 🚀 Run it locally
 
-BookWorm uses a Next.js frontend and a Python FastAPI service. Running the complete application requires Node.js, Python, MySQL and the relevant provider credentials.
+**You need:** Node.js 20+, Python 3.12 or 3.13, a MySQL-compatible database (the free TiDB Cloud one works), a Clerk app, and Groq and Gemini API keys.
 
-### Backend environment
+```mermaid
+flowchart LR
+    S1[1 · Clone] --> S2[2 · Run setup] --> S3[3 · Fill in .env files] --> S4[4 · Start AI service :8000] --> S5[5 · Start web app :3000]
+```
 
-Create an environment file for the AgenticService and configure the provider and service settings. The available options are documented in `AgenticService/.env.example`.
+**Windows (PowerShell)**
 
-Common configuration values include:
+```powershell
+# one time: Python venv, both installs, starter env files
+powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1
 
-- `LLM_PROVIDER` and the API key for the selected text-generation provider.
-- `GEMINI_API_KEY` for reference-material embeddings.
-- `QDRANT_URL` and `QDRANT_API_KEY` when using hosted Qdrant.
-- `INTERNAL_SERVICE_JWT_SECRET` for authenticated communication between the frontend and backend.
-- `ALLOWED_ORIGINS` for the frontend origin.
+# window 1
+cd AgenticService
+.\.venv\Scripts\python.exe -m uvicorn main:app --port 8000
 
-Install the Python dependencies from the AgenticService requirements file, then start the FastAPI application using the project's entry point.
+# window 2
+cd Frontend
+npm run dev
+```
 
-### Frontend environment
+**macOS / Linux**
 
-Install the frontend dependencies and configure the database, authentication and internal-service environment variables in the frontend environment file. Start the Next.js development server using the package scripts.
+```bash
+cd AgenticService && python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt && cp .env.example .env
+uvicorn main:app --port 8000
 
-Never commit API keys, database credentials, JWT secrets or other environment secrets.
+# in another terminal
+cd Frontend && npm install && cp .env.local.example .env.local
+npm run dev
+```
 
-### Running on Windows
+Open http://localhost:3000. The AI service reports `"status":"ok"` at http://localhost:8000/health.
 
-You need Node.js 20 or newer, and Python 3.13 or 3.12. Newer Python versions (3.14, 3.15) can't install some of the packages yet. The free cloud database and sign-in service the live site uses work locally too, so you don't need to install MySQL.
+### Key settings
 
-1. First time only: in PowerShell, from the project folder, run `powershell -ExecutionPolicy Bypass -File .\setup-windows.ps1`. It creates the Python environment, installs both apps and writes starter env files.
-2. Fill in `AgenticService\.env` (at least `GROQ_API_KEY`, `GEMINI_API_KEY` and `INTERNAL_SERVICE_JWT_SECRET`) and `Frontend\.env.local` (Clerk keys, `DATABASE_URL`, `AGENTIC_SERVICE_URL=http://localhost:8000` and the same `INTERNAL_SERVICE_JWT_SECRET`).
-3. Start the backend in one PowerShell window:
-   ```powershell
-   cd AgenticService
-   .\.venv\Scripts\python.exe -m uvicorn main:app --port 8000
-   ```
-4. Start the frontend in a second window:
-   ```powershell
-   cd Frontend
-   npm run dev
-   ```
-5. Open http://localhost:3000. To check the backend, open http://localhost:8000/health. It should report `"status":"ok"`.
+| Variable | Where | What it's for |
+|---|---|---|
+| `GROQ_API_KEY`, `GEMINI_API_KEY` | AgenticService | Text generation and embeddings |
+| `LLM_PROVIDER` | AgenticService | `groq` or `gemini` |
+| `QDRANT_URL`, `QDRANT_API_KEY` | AgenticService | Reference PDFs (optional) |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Frontend | Sign-in |
+| `DATABASE_URL` | Frontend | `mysql://…` connection string |
+| `AGENTIC_SERVICE_URL` | Frontend | Where the AI service runs |
+| `INTERNAL_SERVICE_JWT_SECRET` | **Both, identical** | Signs every call between the two |
 
-## Deployment
+Never commit `.env` files or keys.
 
-The application architecture supports a separated frontend and backend deployment:
+## ☁️ Deploy for free
 
-| Component | Deployment platform |
-| --- | --- |
-| Next.js frontend and API routes | Vercel |
-| Python AgenticService | Render |
-| Relational database | MySQL |
-| Persistent vector storage | Qdrant Cloud |
+| Part | Host |
+|---|---|
+| `Frontend/` | Vercel Hobby |
+| `AgenticService/` | Vercel Hobby (or Render via `render.yaml`) |
+| Database | TiDB Cloud Starter |
+| Vectors | Qdrant Cloud free tier (optional) |
 
-For hosted environments, configure the service-to-service JWT secret on both services, set the permitted frontend origins and use persistent vector storage when the hosting environment has ephemeral disk.
+Step by step: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-## Author
+## ✅ Quality at a glance
 
-**Nikhil Chandwani**
+```bash
+cd Frontend && npm run lint && npm test     # ESLint + 63 Vitest tests
+cd AgenticService && pytest -q              # 44 pytest tests
+```
 
-BookWorm is an individual project.
+## 📖 More docs
 
----
+| Doc | What's in it |
+|---|---|
+| [Frontend/README.md](Frontend/README.md) | Pages, API routes, design tokens, database |
+| [AgenticService/README.md](AgenticService/README.md) | Endpoints, agents, RAG, security |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Deeper design notes |
+| [docs/API.md](docs/API.md) | Request and response shapes |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Using BookWorm as a student |
 
-<p align="center">
-  <sub>BookWorm — study with structure, practise with purpose, and prepare with a plan.</sub>
-</p>
+> **A note on AI:** notes, questions and plans are study aids. Check important answers against your lectures and prescribed textbooks.
+
+## 👤 Author
+
+Built by **Nikhil Chandwani**.
+
+## 📄 License
+
+Released under the [MIT License](LICENSE).
+
+<div align="center"><sub>🐛 BookWorm · study with structure, practise with purpose, prepare with a plan.</sub></div>

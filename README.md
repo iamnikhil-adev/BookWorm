@@ -310,6 +310,10 @@ cd AgenticService && pytest -q              # 44 pytest tests
 
 Built by **Nikhil Chandwani**.
 
+- LinkedIn: https://www.linkedin.com/in/nikhil-chandwani/
+- Instagram: https://www.instagram.com/i.am.nikhil._/
+- Email: chandwani.n.m@gmail.com
+
 ## 📄 License
 
 Released under the [MIT License](LICENSE).

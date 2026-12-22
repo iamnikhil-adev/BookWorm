@@ -326,7 +326,6 @@ consistent across features.
 
 ## 10. Known documentation gaps
 
-- No `LICENSE` file exists in the repo yet.
 - No `CONTRIBUTING.md` exists — if the project starts accepting outside
   contributions, worth adding one describing the verification steps in
   §7 as a PR checklist.
